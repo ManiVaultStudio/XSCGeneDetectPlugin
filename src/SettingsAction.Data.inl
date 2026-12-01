@@ -1,3 +1,4 @@
+// Creation, refresh, export, and cleanup of datasets derived from the analysis.
 void SettingsAction::clearTemporaryDatasetHandles()
 {
     _selectedPointsTSNEDataset = Dataset<Points>();
@@ -111,8 +112,6 @@ void SettingsAction::removeDatasets(int groupId)
     for (const auto& id : ids) {
         auto ds = idToDataset.value(id);
         if (ds.isValid()) {
-            //qDebug() << "Deleting:" << ds->getId() << "with name:" << ds->getGuiName()
-                //<< "depth:" << depthCache[id];
 
             mv::data().removeDataset(ds);
         }
@@ -929,7 +928,6 @@ void SettingsAction::populatePointDataConcurrently(QString datasetId, const std:
 }
 void SettingsAction::enableActions()
 {
-    //_startComputationTriggerAction.setDisabled(false);
     _topNGenesFilter.setDisabled(false);
     _typeofTopNGenes.setDisabled(false);
     _clusterCountSortingType.setDisabled(false);
@@ -1021,62 +1019,8 @@ void SettingsAction::disableActions()
 
 void SettingsAction::enableDisableButtonsAutomatically()
 {
-
-    bool optionsActionHasOptions = !_speciesExplorerInMap.getOptions().isEmpty();
-    bool stringActionHasOptions = !_selectedSpeciesVals.getString().isEmpty();
-
-    bool bothListsEqual = false;
-    Q_UNUSED(bothListsEqual); // kept for the (currently disabled) button-state logic below
-    if (optionsActionHasOptions && stringActionHasOptions) {
-        QStringList temp = _selectedSpeciesVals.getString().split(" @%$,$%@ ");
-        QStringList species = _speciesExplorerInMap.getSelectedOptions();
-
-        std::sort(temp.begin(), temp.end());
-        std::sort(species.begin(), species.end());
-        bothListsEqual = (temp == species);
-    }
     _revertRowSelectionChangesToInitial.setDisabled(false);
     _speciesExplorerInMapTrigger.setDisabled(false);
-    //if (!stringActionHasOptions)
-    //{
-    //    _revertRowSelectionChangesToInitial.setDisabled(true);
-    //}
-    //else
-    //{
-    //    if (!optionsActionHasOptions)
-    //    {
-
-    //        _revertRowSelectionChangesToInitial.setDisabled(false);
-    //    }
-    //    else
-    //    {
-    //        if (bothListsEqual)
-    //        {
-
-    //            _revertRowSelectionChangesToInitial.setDisabled(true);
-    //        }
-    //        else
-    //        {
-
-    //            _revertRowSelectionChangesToInitial.setDisabled(false);
-    //        }
-    //    }
-    //}
-
-
-
-    //if (!optionsActionHasOptions)
-    //{
-    //    _speciesExplorerInMapTrigger.setDisabled(true);
-
-    //}
-    //else 
-    //{
-    //    _speciesExplorerInMapTrigger.setDisabled(false);
-    //}
-
-
-
 }
 
 
@@ -1187,10 +1131,6 @@ void SettingsAction::removeSelectionTableRows(QStringList* selectedLeaves)
     if (model == nullptr) {
         return;
     }
-
-    //auto colorValues = getSystemModeColor();
-    //auto systemColor = colorValues[0];
-    //auto valuesColor = colorValues[1];
 
     // Iterate through all rows
     for (int row = 0; row < model->rowCount(); ++row) {

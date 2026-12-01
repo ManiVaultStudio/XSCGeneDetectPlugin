@@ -18,8 +18,7 @@
 #include <QGuiApplication>
 #include <memory>
 #include <functional>
-#include <algorithm>    
-#include <QDebug>
+#include <algorithm>
 #include <QLabel>
 #include <QComboBox>
 #include <QGroupBox>
@@ -31,7 +30,6 @@
 #include <event/Event.h>
 #include <QDebug>
 #include <QLabel>
-#include <string>
 #include "actions/VariantAction.h"
 #include "actions/GroupAction.h"
 #include "QStatusBar"
@@ -56,7 +54,6 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QFutureWatcher>
-#include <memory>
 #include <QPointer>
 
 #include <QMouseEvent>
@@ -105,7 +102,6 @@ public:
 signals:
     void textboxSelectedForTyping();
     void textboxDeselectedNotTypingAnymore();
-    //void textValueChanged();
 
 protected:
     void focusInEvent(QFocusEvent* e) override {
@@ -134,7 +130,6 @@ private slots:
 
         this->clearFocus(); // Always clear focus when the defocus button is clicked
         // Optionally, clear the text here if needed
-        //this->clear();
         _action->setVisible(false); // Hide the defocus icon
         emit textboxDeselectedNotTypingAnymore(); // Emit the deselection signal
     }
@@ -163,9 +158,6 @@ struct SpeciesDetailsStats {
     float meanNonSelected = 0.0f;
     int countNonSelected = 0;
 
-    //float meanAll;
-    //int countAll;
-
 };
 
 struct Stats {
@@ -178,8 +170,6 @@ struct Stats {
     int abundanceTop = 0;
     int  abundanceMiddle = 0;
     int countAbundanceNumerator = 0;
-    //float meanAll;
-    //int countAll;
 
 };
 
@@ -190,7 +180,6 @@ struct SpeciesColorCountStorageVals {
     int abundanceTop = 0;
     int abundanceMiddle = 0;
     int countAbundanceNumerator = 0;
-    //int allCellsCount;
 };
 
 struct StatisticsSingle {
@@ -331,6 +320,12 @@ struct GeneTraitExtras {
     float significanceFdr = 1.0f;                            /** FDR that decides significance: phylogenetic when available, else the chosen method's */
 };
 
+/**
+ * Owns the gene-detection view's controls, analysis state, and derived-data workflows.
+ * The implementation is split into UI, analysis, data, tree, and serialization fragments
+ * included by SettingsAction.cpp so related behavior stays navigable without changing the
+ * action's single translation unit.
+ */
 class SettingsAction : public WidgetAction
 {
 public:
@@ -458,18 +453,6 @@ public: // Action getters
     mv::Dataset<Points>& getSelectedPointsTSNEDatasetForGeneTable() { return _selectedPointsTSNEDatasetForGeneTable; }
 
     QStringList   getCurrentHierarchyItemsMiddleForTable() { return _currentHierarchyItemsMiddleForTable; }
-    //IntegralAction& setPerformGeneTableTsnePerplexity() { return _performGeneTableTsnePerplexity; }
-    //tsne relatedDatasets
-    /*
-       mv::Dataset<Points>        _selectedPointsTSNEDataset;
-   mv::Dataset<Points>        _selectedPointsDataset;
-   mv::Dataset<Points>        _selectedPointsEmbeddingDataset;
-
-   mv::Dataset<Clusters>        _tsneDatasetSpeciesColors;
-   mv::Dataset<Clusters>        _tsneDatasetClusterColors;
-   mv::Dataset<Points>        _tsneDatasetExpressionColors;
-    */
-
     mv::Dataset<Points>& getSelectedPointsTSNEDataset() { return _selectedPointsTSNEDataset; }
     mv::Dataset<Points>& getSelectedPointsDataset() { return _selectedPointsDataset; }
     mv::Dataset<Points>& getSelectedPointsEmbeddingDataset() { return _selectedPointsEmbeddingDataset; }
@@ -502,24 +485,17 @@ public: // Action getters
     QSet<QString>& getUniqueReturnGeneList() { return _uniqueReturnGeneList; }
     std::vector<QString>& getTotalGeneList() { return _totalGeneList; }
     mv::Dataset<Points>& getGeneSimilarityPoints() { return _geneSimilarityPoints; }
-    //std::vector<QString>& getGeneSimilarityClusters() { return _geneSimilarityClusters; }
     mv::Dataset<Clusters>& getGeneSimilarityClusterColoring() { return _geneSimilarityClusterColoring; }
     std::vector<QString>& getGeneOrder() { return _geneOrder; }
     bool& getPauseStatusUpdates() { return _pauseStatusUpdates; }
     bool& setPauseStatusUpdates(bool flag) { return _pauseStatusUpdates = flag; }
-    //bool getErroredOutFlag() const { return _erroredOutFlag; }
-    //bool setErrorOutFlag(bool flag) { return _erroredOutFlag = flag; }
-    //void triggerTrippleHierarchyFrequencyChange();
     void computeGeneMeanExpressionMap();
     void precomputeTreesFromHierarchy();
-    //void computeGeneMeanExpressionMapExperimental();
     void populatePointDataConcurrently(QString datasetId, const std::vector<float>& pointVector, int numPoints, int numDimensions, std::vector<QString> dimensionNames);
     void populatePointData(QString& datasetId, std::vector<float>& pointVector, int& numPoints, int& numDimensions, std::vector<QString>& dimensionNames);
     void populateClusterData(QString& datasetId, std::map<QString, std::pair<QColor, std::vector<int>>>& clusterMap);
     QStringList getSystemModeColor();
     double* condensedDistanceMatrix(const std::vector<float>& items);
-    std::string mergeToNewick(int* merge, int numOfLeaves);
-    QString createJsonTreeFromNewick(QString tree, std::vector<QString> leafNames, std::map <QString, Stats> speciesMeanValues);
     void disableActions();
     void enableActions();
     void removeSelectionTableRows(QStringList* selectedLeaves);
@@ -532,7 +508,6 @@ public: // Action getters
     QString filterData(QString& target, const QString& filter, const QJsonObject& config);
     QString generateTooltip(const ViewPluginSamplerAction::SampleContext& toolTipContext, const QString& clusterDatasetId, bool showTooltip, QString indicesType);
     void createClusterPositionMap();
-    //void computeGeneMeanExpressionMapForHierarchyItemsChangeExperimental(QString hierarchyType);
     void computeFrequencyMapForHierarchyItemsChange(QString hierarchyType);
     void computeHierarchyAppearanceVector();
     void exportTableViewToCSVForGenes(QTableView* tableView);
@@ -713,7 +688,6 @@ protected:
     mv::Dataset<Points>        _tsneDatasetExpressionColors;
 
     mv::Dataset<Points>             _geneSimilarityPoints;
-    //std::vector<QString>        _geneSimilarityClusters;
     mv::Dataset<Clusters>           _geneSimilarityClusterColoring;
     std::unordered_map<QString, float> _geneTraitValuesComputed;   /** gene -> Pearson r */
     std::unordered_map<QString, float> _geneTraitPValues;          /** gene -> two-sided p-value */
@@ -737,7 +711,6 @@ protected:
     QMessageBox* _popupMessageInit = nullptr;
     QMessageBox* _popupMessageTreeCreationCompletion = nullptr;
     mv::gui::FlowLayout* _selectedCellClusterInfoStatusBar = nullptr;
-    //mv::gui::FlowLayout     _clustersLayout;
     QStringList _initColumnNames;
     ToggleAction                  _usePreComputedTSNE;
     QLabel* _currentCellSelectionClusterInfoLabel = nullptr;
@@ -750,7 +723,6 @@ protected:
     CustomLineEdit* _searchBox = nullptr;
     ToggleAction    _applyLogTransformation;
     ToggleAction    _toggleScatterplotSelection;
-    //bool _erroredOutFlag;
     bool _meanMapComputed = false;
     QString _meanMapSignature;       /** datasets the cached species means were computed for */
     OptionAction                _clusterCountSortingType;
@@ -773,7 +745,6 @@ protected:
     std::unordered_map<QString, std::vector<QString>> _clusterPositionMap;
     std::unordered_map<QString, std::unordered_map<QString, std::unordered_map<QString, QString>>>  _precomputedTreesFromTheHierarchy;
     ToggleAction _mapForHierarchyItemsChangeMethodStopForProjectLoadBlocker;
-    //std::vector<QString> _speciesOrder;
     StringAction              _rightClickedCluster;
     TriggerAction              _clearRightClickedCluster;
     StringAction              _reverseSearchTraitSelectionString;

@@ -1,3 +1,4 @@
+// Action construction, control wiring, and view-facing interaction handlers.
 int SettingsAction::parallelWorkers(size_t pointsPerWorker) const
 {
     return memorySafeThreadCount(pointsPerWorker, _memoryBudgetMb.getValue(), _maxWorkerThreads.getValue());
@@ -31,14 +32,10 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
     _referenceTreeDataset(this, "Reference Tree Dataset"),
     _mainPointsDataset(this, "Main Points Dataset"),
     _embeddingDataset(this, "Embedding Dataset"),
-    //_hierarchyBottomClusterDataset(this, "Hierarchy Bottom Cluster Dataset"),
-    //_hierarchyMiddleClusterDataset(this, "Hierarchy Middle Cluster Dataset"),
-    //_hierarchyTopClusterDataset(this, "Hierarchy Top Cluster Dataset"),
     _speciesNamesDataset(this, "Species Names"),
     _bottomClusterNamesDataset(this, "Bottom Cluster Names"),
     _middleClusterNamesDataset(this, "Middle Cluster Names"),
     _topClusterNamesDataset(this, "Top Cluster Names"),
-    //_calculationReferenceCluster(this, "Calculation Reference Cluster"),
     _filteredGeneNamesVariant(this, "Filtered Gene Names"),
     _topNGenesFilter(this, "Top N"),
     _geneNamesConnection(this, "Gene Names Connection"),
@@ -129,25 +126,7 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
     );
     _popupMessageTreeCreationCompletion->setStandardButtons(QMessageBox::Ok);
     _popupMessageTreeCreationCompletion->setModal(false);
-    /*
-    _popupMessageInit = new QMessageBox();
-    _popupMessageInit->setIcon(QMessageBox::Information);
-    _popupMessageInit->setWindowTitle("Computation in Progress");
-    _popupMessageInit->setText(
-        "<div style='text-align: center;'>"
-        "<h2 style='color: #333;'>Data Precomputation in Progress</h2>"
-        "</div>"
-    );
-    _popupMessageInit->setInformativeText(
-        "<div style='text-align: center;'>"
-        "The system is currently precomputing essential data to enhance your interactive exploration experience. "
-        "This process may take some time based on your data size and processor. The popup will close automatically "
-        "once initialization is complete. Thank you for using Cytosplore EvoViewer."
-        "</div>"
-    );
-    _popupMessageInit->setStandardButtons(QMessageBox::NoButton);
-    _popupMessageInit->setModal(true);
-    */
+
 
     _searchBox = new CustomLineEdit();
     QIcon searchIcon = mv::util::StyledIcon("search");
@@ -157,8 +136,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
     _searchBox->setPlaceholderText("Search ID...");
     _searchBox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     _searchBox->setMaximumHeight(22);
-
-    //_searchBox->setMinimumWidth(100);
     _searchBox->setMaximumWidth(800);
     _searchBox->setAutoFillBackground(true);
     _searchBox->setStyleSheet("QLineEdit { background-color: white; }");
@@ -167,8 +144,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
     _meanMapComputed = false;
     _statusBarActionWidget->setStatusTip("Status");
     _statusBarActionWidget->setMaximumHeight(22);
-    //_statusBarActionWidget->setFixedWidth(120);
-    //_statusBarActionWidget->setMinimumWidth(100);
     _statusBarActionWidget->setMaximumWidth(800);
     _statusBarActionWidget->setAutoFillBackground(true);
     _statusBarActionWidget->setSizeGripEnabled(false);
@@ -223,11 +198,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
 
     //only highlight multiple rows if shiuft is pressed
     _geneTableView->setSelectionBehavior(QAbstractItemView::SelectRows);
-
-    // removeDatasets(groupIDDeletion);
-     //removeDatasets(groupId1);
-     //removeDatasets(groupId2);
-     //removeDatasets(groupId3);
 
     _selectionDetailsTable->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     _selectionDetailsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -539,33 +509,7 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
     connect(&_speciesExplorerInMap, &OptionsAction::selectedOptionsChanged, this, updatespeciesExplorerInMap);
 
     const int delayMs = 500; // Delay in milliseconds
-    /*
-    QTimer* bottomTimer = new QTimer(this);
-    bottomTimer->setSingleShot(true);
-    const auto updateBottomHierarchyClusterNamesFrequencyInclusionList = [this, bottomTimer, delayMs]() -> void
-    {
-        bottomTimer->start(delayMs);
-    };
-    connect(bottomTimer, &QTimer::timeout, this, [this]() {
-        //computeFrequencyMapForHierarchyItemsChange("bottom");
-        computeHierarchyAppearanceVector("bottom");
-        _statusColorAction.setString("M");
-    });
-    connect(&_bottomHierarchyClusterNamesFrequencyInclusionList, &OptionsAction::selectedOptionsChanged, this, updateBottomHierarchyClusterNamesFrequencyInclusionList);
 
-    QTimer* middleTimer = new QTimer(this);
-    middleTimer->setSingleShot(true);
-    const auto updateMiddleHierarchyClusterNamesFrequencyInclusionList = [this, middleTimer, delayMs]() -> void
-    {
-        middleTimer->start(delayMs);
-    };
-    connect(middleTimer, &QTimer::timeout, this, [this]() {
-        //computeFrequencyMapForHierarchyItemsChange("middle");
-        computeHierarchyAppearanceVector("middle");
-        _statusColorAction.setString("M");
-    });
-    connect(&_middleHierarchyClusterNamesFrequencyInclusionList, &OptionsAction::selectedOptionsChanged, this, updateMiddleHierarchyClusterNamesFrequencyInclusionList);
-    */
     QTimer* topTimer = new QTimer(this);
     topTimer->setSingleShot(true);
     const auto updateTopHierarchyClusterNamesFrequencyInclusionList = [this, topTimer, delayMs]() -> void
@@ -573,7 +517,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
             topTimer->start(delayMs);
         };
     connect(topTimer, &QTimer::timeout, this, [this]() {
-        //computeFrequencyMapForHierarchyItemsChange("top");
         _statusColorAction.setString("M");
         });
     connect(&_topHierarchyClusterNamesFrequencyInclusionList, &OptionsAction::selectedOptionsChanged, this, updateTopHierarchyClusterNamesFrequencyInclusionList);
@@ -584,7 +527,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
             _pauseStatusUpdates = true;
             qDebug() << "XSCGeneDetectPlugin:Clearing Species Explorer selection at line 423";
             _speciesExplorerInMap.setSelectedOptions(QStringList{});
-            //_erroredOutFlag = false;
             QApplication::processEvents();
             updateButtonTriggered();
             enableActions();
@@ -610,27 +552,9 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
 
             if (treeDataset.isValid() && selectedRowsStrList.size() > 0)
             {
-                //if (speciesSelectedIndicesCounter.size() > 0)
                 {
-                    //QJsonObject valueStringReference = createJsonTree(speciesSelectedIndicesCounter);
-                    //if (!valueStringReference.isEmpty())
                     {
-                        //treeDataset->setTreeData(valueStringReference);
-                        //events().notifyDatasetDataChanged(treeDataset);
-                        //TODO:: add the tree to the tree dataset
-/*
-                        QString treeData = createJsonTreeFromNewick(QString::fromStdString(modifiedNewick), leafnames);
-                        if (!treeData.isEmpty())
-                        {
 
-                            QJsonObject valueStringReference = QJsonDocument::fromJson(treeData.toUtf8()).object();
-                            if (!valueStringReference.isEmpty())
-                            {
-                                treeDataset->setTreeData(valueStringReference);
-                                events().notifyDatasetDataChanged(treeDataset);
-                            }
-                        }
-                        */
 
                     }
                 }
@@ -819,22 +743,14 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
                                         auto legendViewFactory = mv::plugins().getPluginFactory("ChartLegend View");
                                         DatasetPickerAction* legendDatasetPickerAction = nullptr;
                                         StringAction* chartTitle = nullptr;
-                                        //ColorAction* selectionColor;
-                                        //StringAction* selectionStringDelimiter;
-                                        //StringAction* selectionClustersString;
                                         if (legendViewFactory)
                                         {
                                             for (auto legendPlugin : mv::plugins().getPluginsByFactory(legendViewFactory))
                                             {
                                                 if (legendPlugin->getGuiName() == "Legend View")
                                                 {
-                                                    //legendPlugin->printChildren();
                                                     legendDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
                                                     chartTitle = dynamic_cast<StringAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Chart Title"));
-
-                                                    //selectionColor = dynamic_cast<ColorAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Selection color"));
-                                                    //selectionStringDelimiter = dynamic_cast<StringAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Delimiter"));
-                                                    //selectionClustersString = dynamic_cast<StringAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster Selection string"));
                                                 }
                                             }
                                         }
@@ -857,22 +773,7 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
                                                 {
                                                     chartTitle->setString("Cell types");
                                                 }
-                                                /*
-                                                if (selectionColor)
-                                                {
-                                                    selectionColor->setColor(QColor(53, 126, 199));
-                                                }
 
-                                                if (selectionStringDelimiter)
-                                                {
-                                                    selectionStringDelimiter->setString(",");
-                                                }
-
-                                                if (selectionClustersString)
-                                                {
-                                                    selectionClustersString->setString(""); //TODO
-                                                }
-                                                */
                                             }
                                         }
                                         else if (selectedColorType == "Species")
@@ -889,22 +790,7 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
                                                 {
                                                     chartTitle->setString("Species");
                                                 }
-                                                /*
-                                                 if (selectionColor)
-                                                 {
-                                                     selectionColor->setColor(QColor(53, 126, 199));
-                                                 }
 
-                                                 if (selectionStringDelimiter)
-                                                 {
-                                                     selectionStringDelimiter->setString(",");
-                                                 }
-
-                                                 if (selectionClustersString)
-                                                 {
-                                                     selectionClustersString->setString(""); //TODO
-                                                 }
-                                                 */
                                             }
                                         }
                                         else if (selectedColorType == "Expression")
@@ -966,10 +852,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
         if (string == "C")
         {
             _startComputationTriggerAction.setDisabled(true);
-            //if (_popupMessageInit->isVisible())
-            //{
-                //_popupMessageInit->hide();
-            //}
         }
         else
         {
@@ -1015,43 +897,7 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
         };
     connect(&_statusColorAction, &StringAction::stringChanged, this, updateStatus);
 
-    /*const auto updateSelectedCellClusterInfoBox = [this]() -> void {
 
-
-        // Clear any previous message
-        _selectedCellClusterInfoStatusBar->clearMessage();
-
-        // Check if there's a previously added label and remove it
-        if (_currentCellSelectionClusterInfoLabel != nullptr) {
-            _selectedCellClusterInfoStatusBar->removeWidget(_currentCellSelectionClusterInfoLabel);
-            delete _currentCellSelectionClusterInfoLabel; // Delete the previous label to avoid memory leaks
-            _currentCellSelectionClusterInfoLabel = nullptr; // Reset the pointer to indicate there's no current label
-        }
-
-        // Create a new QLabel
-        _currentCellSelectionClusterInfoLabel = new QLabel;
-        auto string = _selectedCellClusterInfoBox.getString();
-        QString htmlText = string;
-        _currentCellSelectionClusterInfoLabel->setText(htmlText);
-        _selectedCellClusterInfoStatusBar->addWidget(_currentCellSelectionClusterInfoLabel);
-
-
-        QLayoutItem* layoutItem;
-
-        while ((layoutItem = _selectedCellClusterInfoStatusBar->takeAt(0)) != nullptr) {
-            delete layoutItem->widget();
-            delete layoutItem;
-        }
-
-        for (cluster : clusters) {
-            auto clusterLabel = new QLabel(parent, clusterName);
-            clusterLabel->setStyleSheet("");
-            _selectedCellClusterInfoStatusBar->addWidget(clusterLabel);
-        }
-
-
-
-        };*/
 
     const auto updateEmbeddingDataset = [this]() -> void {
 
@@ -1104,15 +950,11 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
     connect(&_clusterOrderHierarchy, &StringAction::stringChanged, this, updateClusterOrderHierarchy);
 
     const auto updateRightClickedCluster = [this]() -> void {
-
-
-        //qDebug() << "Cluster Name and Level: " << _rightClickedCluster.getString();
         QString orderedClusters = _rightClickedCluster.getString();
         auto geneName = _selectedGene.getString();
         if (orderedClusters == "" || geneName == "")
         {
             _clearRightClickedCluster.trigger();
-            //qDebug() << "Strings Empty, orderedClusters, genename" << orderedClusters << geneName;
             return;
         }
         QStringList clusterNameAndLevel = orderedClusters.split(" @%$,$%@ ");
@@ -1123,7 +965,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
             if (clusterName == "" || clusterLevelTemp == "")
             {
                 _clearRightClickedCluster.trigger();
-                //qDebug() << "Strings Empty clustername, clusterLevelTemp" << clusterName << clusterLevelTemp;
                 return;
             }
             QString clusterLevel;
@@ -1143,12 +984,9 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
             {
 
                 _clearRightClickedCluster.trigger();
-                //qDebug() << "Cluster Level not 1,2,3" << clusterLevelTemp;
                 return;
 
             }
-
-            //qDebug() << "Cluster Name: " << clusterName << " Cluster Level: " << clusterLevel;
 
             auto referenceTreeDataset = _referenceTreeDataset.getCurrentDataset();
             if (referenceTreeDataset.isValid()) {
@@ -1160,7 +998,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
                     if (speciesDataJson.isEmpty())
                     {
                         _clearRightClickedCluster.trigger();
-                        //qDebug() << "Species Data Json Empty";
                         return;
                     }
                     referenceTree->setTreeData(speciesDataJson);
@@ -1208,54 +1045,16 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
     const auto updateMapForHierarchyItemsChangeMethodStopForProjectLoadBlocker = [this]() -> void {
         if (!_mapForHierarchyItemsChangeMethodStopForProjectLoadBlocker.isChecked())
         {
-            // _startComputationTriggerAction.setDisabled(false);
-             //computeFrequencyMapForHierarchyItemsChange("top");
 
-             //_startComputationTriggerAction.trigger();
-
-             //QFuture<void> future = QtConcurrent::run([this]() { computeFrequencyMapForHierarchyItemsChange("top"); });
             QFuture<void> future1 = QtConcurrent::run([this]() { computeGeneMeanExpressionMap(); });
             QFuture<void> future2 = QtConcurrent::run([this]() { computeHierarchyAppearanceVector(); });
 
-            //future.waitForFinished();
 
             future1.waitForFinished();
             future2.waitForFinished();
             _startComputationTriggerAction.trigger();
 
-            /*
 
-            _popupMessageInit->show();
-            QApplication::processEvents();
-            try {
-                QFuture<void> future1 = QtConcurrent::run([this]() { computeGeneMeanExpressionMap(); });
-                QFuture<void> future2 = QtConcurrent::run([this]() { computeFrequencyMapForHierarchyItemsChange("top"); });
-                future1.waitForFinished();
-                future2.waitForFinished();
-            }
-            catch (const std::exception& e) {
-                std::cerr << "Error during computation: " << e.what() << std::endl;
-                _popupMessageInit->hide();
-                QApplication::processEvents();
-                return;
-            }
-
-            try {
-                QFuture<void> future3 = QtConcurrent::run([this]() { precomputeTreesFromHierarchy(); });
-                QFuture<void> future4 = QtConcurrent::run([this]() { _startComputationTriggerAction.trigger(); });
-                //future3.waitForFinished();
-                future4.waitForFinished();
-            }
-            catch (const std::exception& e) {
-                std::cerr << "Error during tree precomputation: " << e.what() << std::endl;
-                _popupMessageInit->hide();
-                QApplication::processEvents();
-                return;
-            }
-
-            _popupMessageInit->hide();
-            QApplication::processEvents();
-            */
         }
         else
         {
@@ -1277,7 +1076,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
                     overlayopacityAction = dynamic_cast<DecimalAction*>(plugin->findChildByPath("Settings/Selection/Opacity"));
                     if (overlayopacityAction)
                     {
-                        //qDebug() << "Overlay opacity action found";
                         if (_toggleScatterplotSelection.isChecked())
                         {
                             overlayopacityAction->setValue(100.0);
@@ -1290,7 +1088,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
                     overlayscaleAction = dynamic_cast<DecimalAction*>(plugin->findChildByPath("Settings/Selection/Scale"));
                     if (overlayscaleAction)
                     {
-                        //qDebug() << "Overlay opacity action found";
                         if (_toggleScatterplotSelection.isChecked())
                         {
                             overlayscaleAction->setValue(200.0);
@@ -1346,14 +1143,7 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
 
         exportTableViewToCSVPerGene(_geneTableView);
 
-        /*if (_selectedGene.getString() != "")
-        {
-            exportTableViewToCSVPerGene(_geneTableView);
-        }
-        else
-        {
-            exportTableViewToCSV(_geneTableView);_selectionDetailsTable
-        }*/
+
 
         };
     connect(&_saveGeneTable, &TriggerAction::triggered, this, triggerSaveGeneTable);
@@ -1403,11 +1193,12 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
     _traitCorrelationTimer->setInterval(30);
     connect(_traitCorrelationTimer, &QTimer::timeout, this, [this]() -> void { computeTraitCorrelation(); });
 
+    // Wait until slider changes settle before recomputing the top-gene ranking.
     QTimer* debounceTimer = new QTimer(this);
     debounceTimer->setSingleShot(true);
-    debounceTimer->setInterval(500); // 500 milliseconds wait time
+    debounceTimer->setInterval(500);
 
-    const auto debouncelambda = [this]() -> void { // Capture debounceTimer by 
+    const auto refreshTopGenes = [this]() -> void {
         _statusColorAction.setString("M");
         disableActions();
 
@@ -1418,16 +1209,15 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
         }
 
         enableActions();
-        };
+    };
 
-    connect(debounceTimer, &QTimer::timeout, this, debouncelambda);
+    connect(debounceTimer, &QTimer::timeout, this, refreshTopGenes);
 
-    const auto updateTopGenesSlider = [this, debounceTimer]() -> void { // Capture debounceTimer by reference
-        //wait to see if any more updates are coming then call findTopNGenesPerCluster();
-        // Restart the timer every time the value changes
+    const auto scheduleTopGenesRefresh = [debounceTimer]() -> void {
+        // Restart the single-shot timer so only the latest slider value is processed.
         debounceTimer->start();
-        };
-    connect(&_topNGenesFilter, &IntegralAction::valueChanged, this, updateTopGenesSlider);
+    };
+    connect(&_topNGenesFilter, &IntegralAction::valueChanged, this, scheduleTopGenesRefresh);
 
 
 

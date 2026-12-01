@@ -1,30 +1,20 @@
 #include "SettingsAction.h"
 #include "XSCGeneDetectPlugin.h"
-#include<string>  
+#include <string>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QMap>
 #include <QDateTime>
 #include <QRegularExpression>
 #include <QTextStream>
-#include <QPageLayout>
-#include <QWebEngineView>
 #include <XSCTreeData/XSCTreeData.h>
-#include <numeric>   // for std::reduce
-//#include "lib/Distance/annoylib.h"
-//#include "lib/Distance/kissrandom.h"
+#include <numeric>
 #include <QtConcurrent>
-//#include "lib/JSONnlohmann/json.hpp"
-//#include "lib/Clustering/fastcluster.h"
-//#include "lib/NewickComparator/newick_comparator.h" //https://github.com/MaciejSurowiec/Maximum_agreement_subtree_problem
-#include <sstream>
-#include <stack>
 #include <algorithm> // for std::find
 #include <mutex>
 #include <unordered_set>
 #include <iostream>
 #include <map>
-#include <string>
 #include <chrono>
 #include <cmath> // Include for std::log
 #include <climits>
@@ -81,13 +71,10 @@ bool sortByCustomList(const ClusterOrderContainer& a, const ClusterOrderContaine
     return indexA < indexB;
 }
 
-Stats combineStatisticsSingle(const StatisticsSingle& selected, const StatisticsSingle& nonSelected, const int topAbundance, const int middleAbundance, const int countAbundanceNumerator/*, const StatisticsSingle& allSelected*/) {
+Stats combineStatisticsSingle(const StatisticsSingle& selected, const StatisticsSingle& nonSelected, const int topAbundance, const int middleAbundance, const int countAbundanceNumerator) {
     Stats combinedStats;
     combinedStats.meanSelected = selected.meanVal;
     combinedStats.countSelected = selected.countVal;
-
-    //combinedStats.meanAll = allSelected.meanVal;
-    //combinedStats.countAll = allSelected.countVal;
 
     combinedStats.meanNonSelected = nonSelected.meanVal;
     combinedStats.countNonSelected = nonSelected.countVal;
@@ -110,7 +97,6 @@ StatisticsSingle calculateStatistics(const std::vector<float>& data) {
 #else
     sum = std::reduce(data.begin(), data.end(), 0.0f);
 #endif
-    //sum= std::accumulate(v.begin(), v.end(), 0.0);
     float mean = std::round((sum / count) * 100.0f) / 100.0f;
 
     return { mean, count };
@@ -125,9 +111,6 @@ float calculateMean(const std::vector<float>& v) {
 #else
     float sum = std::reduce(v.begin(), v.end(), 0.0f);
 #endif
-    //float sum= std::accumulate(v.begin(), v.end(), 0.0);
-
-
     return sum / static_cast<float>(v.size());
 
 }
@@ -152,57 +135,6 @@ void stopCodeTimer(const std::string& message) {
 }
 
 
-/*
-float calculateMeanLogTransformed(const std::vector<float>& v) {
-    if (v.empty())
-        return 0.0f;
-
-    // Use a lambda to filter and log-transform positive values only
-    auto logTransform = [](float value) -> float {
-        return value > 0.0f ? std::log(value) : 0.0f;
-        };
-
-    // Count how many positive values are present
-    size_t positiveCount = std::count_if(v.begin(), v.end(), [](float value) { return value > 0.0f; });
-
-    // If there are no positive values, return 0 to avoid division by zero
-    if (positiveCount == 0)
-        return 0.0f;
-
-
-
-    #ifdef _WIN32
-    float sum = std::transform_reduce(std::execution::par, v.begin(), v.end(), 0.0f, std::plus<>(), logTransform);
-    #else
-    float sum = std::transform_reduce(v.begin(), v.end(), 0.0f, std::plus<>(), logTransform);
-    #endif
-
-    return sum / static_cast<float>(positiveCount);
-}
-*/
-/*
-std::string jsonToNewick(const nlohmann::json& node, const std::vector<QString>& species) {
-    std::string newick;
-    if (node.contains("children")) {
-        newick += "(";
-        for (const auto& child : node["children"]) {
-            newick += jsonToNewick(child, species) + ",";
-        }
-        newick = newick.substr(0, newick.size() - 1);  // Remove trailing comma
-        newick += ")";
-    }
-    if (node.contains("name")) {
-        std::string nodeName = node["name"].get<std::string>();
-        auto it = std::find_if(species.begin(), species.end(), [&nodeName](const QString& str) {
-            return str.compare(QString::fromStdString(nodeName)) == 0;
-            });
-        if (it != species.end()) {
-            newick += std::to_string(std::distance(species.begin(), it) + 1);  // Indices start from 1
-        }
-    }
-    return newick;
-}
-*/
 bool areSameIgnoreOrder(const QStringList& list1, const QStringList& list2) {
     if (list1.size() != list2.size()) {
         return false;
@@ -1017,7 +949,6 @@ namespace {
             result.pValue = static_cast<float>(pearsonPValue(r, effectiveCount));
 
             // Contribution of the selected species to the overall correlation: the mean over the selected species of
-            //     z(expression of the gene) * z(trait)
             // with both z-scores taken against ALL species. It is defined for any number of selected species (also one) and equals
             // the correlation itself when every species is selected. It is not bounded by 1: a selection of the most extreme species
             // can exceed it. (Not available for phylogenetic contrasts.)
@@ -1116,8 +1047,6 @@ namespace {
     //  Cells of a species are not independent replicates; the species are. So every species contributes ONE value per gene (its
     //  mean expression over the selected cells) and "species A against the rest" asks how far A lies from the spread of the other
     //  species: a single observation against a control sample (Crawford-Howell t-test). The variance of the others is
-    //  moderated (shrunk towards the typical variance of all genes, like limma) so that genes without variation among the
-    //  others (e.g. not expressed anywhere else) still get a finite, sensible statistic.
     // ----------------------------------------------------------------------------------------------------------
 
     /** Which genes may be reported for a species. */

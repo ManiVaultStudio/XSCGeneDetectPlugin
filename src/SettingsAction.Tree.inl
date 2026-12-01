@@ -1,3 +1,4 @@
+// Tooltip, species-count, and tree-distance helpers.
 QString SettingsAction::generateTooltip(const ViewPluginSamplerAction::SampleContext& toolTipContext, const QString& clusterDatasetId, bool showTooltip, QString indicesType) {
     // Extract and convert GlobalPointIndices and ColorDatasetID from toolTipContext
     auto raw_Global_Local_PointIndices = toolTipContext[indicesType].toList();
@@ -159,131 +160,21 @@ void SettingsAction::updateSelectedSpeciesCounts(QJsonObject& node, const std::m
         node["children"] = children; // Update the modified array back into the parent JSON object
     }
 }
-/*
-QString SettingsAction::createJsonTreeFromNewick(QString tree, std::vector<QString> leafnames, std::map <QString, Statistics> speciesMeanValues)
-{
-    int i = 0;
-    std::string jsonString = "";
-    std::stringstream jsonStream;
-    std::string newick = tree.toStdString();
-    while (i < newick.size()) {
-        if (newick[i] == '(') {
-            jsonStream << "{\n\"children\": [";
-            i++;
-        }
-        else if (newick[i] == ',') {
-            jsonStream << ",";
-            i++;
-        }
-        else if (newick[i] == ')') {
-            jsonStream << "],\n\"id\": 1,\n\"score\": 1,\n\"branchLength\": 1.0,\n\"width\": 1\n}";
-            i++;
-        }
-        else if (newick[i] == ';') {
-            break;
-        }
-        else {
-            if (isdigit(newick[i])) {
-                int skip = 1;
-                std::string num = "";
-                for (int j = i; j < newick.size(); j++) {
-                    if (isdigit(newick[j])) {
-                        continue;
-                    }
-                    else {
-                        num = newick.substr(i, j - i);
-
-                        skip = j - i;
-                        break;
-                    }
-                }
-                std::string species = leafnames[(std::stoi(num) - 1)].toStdString();
-                //std::string meanValue = std::to_string(speciesMeanValues[QString::fromStdString(species)]);
-                auto it = speciesMeanValues.find(QString::fromStdString(species));
-                std::string meanValue;
-                if (it != speciesMeanValues.end()) {
-                    // Key found, use the corresponding value
-                    meanValue = std::to_string(it->second.meanSelected);
-                }
-                else {
-                    // Key not found, assign -1
-                    meanValue = "-1";
-                }
-
-                jsonStream << "{\n\"color\": \"#000000\",\n\"hastrait\": true,\n\"iscollapsed\": false,\n\"branchLength\": 1.0,\n\"cellCounts\": " << 0 << ",\n\"mean\": "<< meanValue <<", \n\"name\": \"" << species << "\"\n}";
-                i += skip;
-            }
-        }
-    }
-
-    jsonString = jsonStream.str();
-
-    nlohmann::json json = nlohmann::json::parse(jsonString);
-    std::string jsonStr = json.dump(4);
-    //qDebug()<< "XSCClusterRankPlugin::createJsonTree: jsonStr: " << QString::fromStdString(jsonStr);
-    QString formattedTree = QString::fromStdString(jsonStr);
-
-
-    return  formattedTree;
-}
-*/
-/*
-std::string SettingsAction::mergeToNewick(int* merge, int numOfLeaves) {
-    std::vector<std::string> labels(numOfLeaves);
-    for (int i = 0; i < numOfLeaves; ++i) {
-        labels[i] = std::to_string(i + 1);
-    }
-
-    std::stack<std::string> stack;
-
-    for (int i = 0; i < 2 * (numOfLeaves - 1); i += 2) {
-        int left = merge[i];
-        int right = merge[i + 1];
-
-        std::string leftStr;
-        if (left < 0) {
-            leftStr = labels[-left - 1];
-        }
-        else {
-            leftStr = stack.top();
-            stack.pop();
-        }
-
-        std::string rightStr;
-        if (right < 0) {
-            rightStr = labels[-right - 1];
-        }
-        else {
-            rightStr = stack.top();
-            stack.pop();
-        }
-
-        std::string merged = "(" + leftStr + "," + rightStr + ")";
-        stack.push(merged);
-    }
-
-    return stack.top() + ";";
-}
-*/
 double* SettingsAction::condensedDistanceMatrix(const std::vector<float>& items) {
-    // NOTE: the caller owns the returned buffer and must release it with delete[].
+    // The caller owns the returned buffer and must release it with delete[].
     const size_t n = items.size();
-    if (n < 2) {
-        return nullptr; // (n * (n - 1)) / 2 underflows for n == 0 and is empty for n == 1
-    }
-    double* distmat = new double[(n * (n - 1)) / 2];
-
-    // collapse(2) is not valid for this triangular loop nest (inner bound depends on i)
+    // Preserve the original zero-length allocation for inputs with fewer than two items.
+    double* distanceMatrix = new double[(n * (n - 1)) / 2];
 #pragma omp parallel for schedule(dynamic)
-    for (long long ii = 0; ii < static_cast<long long>(n); ++ii) {
-        const size_t i = static_cast<size_t>(ii);
+    for (long long row = 0; row < static_cast<long long>(n); ++row) {
+        const size_t i = static_cast<size_t>(row);
         for (size_t j = i + 1; j < n; ++j) {
-            const size_t k = ((n * (n - 1)) / 2) - ((n - i) * (n - i - 1)) / 2 + j - i - 1;
-            distmat[k] = std::abs(items[i] - items[j]);
+            const size_t index = ((n * (n - 1)) / 2) - ((n - i) * (n - i - 1)) / 2 + j - i - 1;
+            distanceMatrix[index] = std::abs(items[i] - items[j]);
         }
     }
 
-    return distmat;
+    return distanceMatrix;
 }
 
 SettingsAction::Widget::Widget(QWidget* parent, SettingsAction* SettingsAction) :

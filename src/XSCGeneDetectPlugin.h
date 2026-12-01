@@ -92,7 +92,6 @@ public:
      * Invoked when a data event occurs
      * @param dataEvent Data event which occurred
      */
-     //void onDataEvent(mv::DatasetEvent* dataEvent);
 
     SettingsAction& getSettingsAction() { return _settingsAction; }
 
@@ -113,8 +112,6 @@ public: // Serialization
 protected:
 
     SettingsAction _settingsAction;
-    //HorizontalToolbarAction     _toolbarAction;    // Toolbar action that is shown in the main window
-    //VerticalToolbarAction         _verticalGroupAction; // Vertical group action that is shown in the main window
     mv::Dataset<Points> _pointsDataset;
     mv::Dataset<Clusters> _clusterDataset;
     mv::Dataset<Points> _lowDimTSNEDataset;

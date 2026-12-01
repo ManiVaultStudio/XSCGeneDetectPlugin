@@ -8,7 +8,6 @@ PROJECT("XSCGeneDetectPlugin")
 # -----------------------------------------------------------------------------
 # CMake Options
 # -----------------------------------------------------------------------------
-set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
 
@@ -22,16 +21,15 @@ endif(MSVC)
 # -----------------------------------------------------------------------------
 # Dependencies
 # -----------------------------------------------------------------------------
-if(NOT DEFINED MV_CSCTD_INSTALL_DIR) 
+if(NOT DEFINED MV_CSCTD_INSTALL_DIR)
     set(MV_CSCTD_INSTALL_DIR ${ManiVault_INSTALL_DIR} CACHE PATH "Directory where tree data is installed")
 endif()
 
 
-if(NOT DEFINED MV_CSCTMD_INSTALL_DIR) 
+if(NOT DEFINED MV_CSCTMD_INSTALL_DIR)
     set(MV_CSCTMD_INSTALL_DIR ${ManiVault_INSTALL_DIR} CACHE PATH "Directory where tree meta data is installed")
 endif()
 
-#find_package(OpenSSL REQUIRED)
 find_package(Qt6 COMPONENTS Widgets WebEngineWidgets Concurrent REQUIRED)
 
 find_package(ManiVault COMPONENTS Core PointData ClusterData CONFIG QUIET)
@@ -52,22 +50,6 @@ set(PLUGIN_SOURCES
     src/SettingsAction.Serialization.inl
     src/XSCGeneDetectPlugin.json
 )
-set(LIBS
-    src/lib/Clustering/fastcluster.cpp
-    src/lib/Clustering/fastcluster.h
-    src/lib/Clustering/fastcluster_dm.h
-    src/lib/Clustering/fastcluster_R_dm.h
-    src/lib/JSONnlohmann/json.hpp
-    src/lib/JSONnlohmann/json_fwd.hpp
-    src/lib/Distance/annoylib.h
-    src/lib/Distance/kissrandom.h
-    src/lib/Distance/mman.h
-    src/lib/NewickComparator/newick_comparator.h
-)
-
-set(PLUGIN_MOC_HEADERS
-    src/XSCGeneDetectPlugin.h
-)
 set(AUX
     res/XSCGeneDetect_chart.qrc
 )
@@ -75,7 +57,6 @@ set(AUX
 qt6_add_resources(RESOURCE_FILES res/XSCGeneDetect_chart.qrc)
 
 source_group(Plugin FILES ${PLUGIN_SOURCES})
-source_group(LibFiles FILES ${LIBS})
 source_group(ResourceFiles FILES ${RESOURCE_FILES})
 source_group(ResourceFiles\\generated FILES ${CMAKE_CURRENT_BINARY_DIR}/qrc_gene_detect_resources.cpp)
 source_group(Aux FILES ${AUX})

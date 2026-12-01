@@ -1,22 +1,10 @@
+// Persist and restore the settings action's serialized controls and selections.
 inline SettingsAction::OptionSelectionAction::OptionSelectionAction(SettingsAction& SettingsAction) :
     GroupAction(nullptr, "XSCGeneDetectPluginOptionSelectionAction"),
     _settingsAction(SettingsAction)
 {
     setText("Options");
     setIcon(mv::util::StyledIcon("wrench"));
-    //addAction(&_settingsAction.getTableModelAction());
-    //addAction(&_settingsAction.getSelectedGeneAction());
-    //addAction(&_settingsAction.getSelectedRowIndexAction());
-    //addAction(&_settingsAction.getFilteringTreeDatasetAction());
-    //addAction(&_settingsAction.getOptionSelectionAction());
-    //addAction(&_settingsAction.getStartComputationTriggerAction());
-    //addAction(&_settingsAction.getReferenceTreeDatasetAction());
-    //addAction(&_settingsAction.getMainPointsDataset());
-    //addAction(&_settingsAction.getHierarchyTopClusterDataset());
-    //addAction(&_settingsAction.getHierarchyMiddleClusterDataset());
-    //addAction(&_settingsAction.getHierarchyBottomClusterDataset());
-    //addAction(&_settingsAction.getSpeciesNamesDataset());
-    //addAction(&_settingsAction.getSelectedClusterNames());
 
 
 }

@@ -5,20 +5,19 @@
 #include <event/Event.h>
 #include <XSCTreeData/XSCTreeData.h>
 #include <DatasetsMimeData.h>
-#include <QHeaderView> 
+#include <QHeaderView>
 #include <QDebug>
 #include <QMimeData>
 #include <QShortcut>
 #include <QSplitter>
 #include <QRandomGenerator>
 #include <QColor>
-#include <QJsonArray> 
+#include <QJsonArray>
 #include <unordered_set>
 #include <cmath>
 #include <algorithm>
-#include<actions/ColorMap1DAction.h>
-//#include<QTooltip>
-#include <QRegularExpression> 
+#include <actions/ColorMap1DAction.h>
+#include <QRegularExpression>
 #include <QStyledItemDelegate>
 #include <QScrollBar>
 #include <QSortFilterProxyModel>
@@ -111,137 +110,10 @@ float getNormalizedSize(float value, float min, float max) {
     return normalizedValue * 100.0f; // Return size as a percentage
 }
 
-float getPowNormalizedSize(float value, float min, float max, float alpha) {
-    // Scale down the range to avoid precision issues
-    const float scale = 1e6f; // Adjust the scale as needed
-    float scaledMin = min / scale;
-    float scaledMax = max / scale;
-    float scaledValue = value / scale;
-
-    if (scaledValue < scaledMin) scaledValue = scaledMin;
-    if (scaledValue > scaledMax) scaledValue = scaledMax;
-
-    float normalizedValue = std::pow((scaledValue - scaledMin) / (scaledMax - scaledMin), alpha);
-    return normalizedValue * 100.0f; // Return size as a percentage
-}
-
-
-float getLogNormalizedSize(float value, float min, float max) {
-    // Avoid precision issues and ensure the range does not include zero (since log(0) is undefined)
-    const float scale = 1e6f;
-    float scaledMin = min / scale;
-    float scaledMax = max / scale;
-    float scaledValue = value / scale;
-
-    // Clamp scaledValue within the scaledMin and scaledMax range
-    if (scaledValue < scaledMin) scaledValue = scaledMin;
-    if (scaledValue > scaledMax) scaledValue = scaledMax;
-
-    // Apply logarithmic normalization
-    float logMin = std::log(scaledMin);
-    float logMax = std::log(scaledMax);
-    float logValue = std::log(scaledValue);
-
-    float normalizedValue = (logValue - logMin) / (logMax - logMin);
-    return normalizedValue * 100.0f; // Return as percentage
-}
-float getRelativeNormalizedSize(float value, float min, float max) {
-    if (value < min) value = min;
-    if (value > max) value = max;
-
-    // Calculate the midpoint to reduce the impact of large ranges
-    float rangeMid = min + (max - min) / 2.0f;
-    float relMin = min - rangeMid;
-    float relMax = max - rangeMid;
-    float relValue = value - rangeMid;
-
-    float normalizedValue = (relValue - relMin) / (relMax - relMin);
-    return normalizedValue * 100.0f;
-}
-float getSegmentedNormalizedSize(float value, float min, float max) {
-    if (value < min) value = min;
-    if (value > max) value = max;
-
-    // Define segment ranges manually (e.g., in ranges of millions)
-    float segmentSize = (max - min) / 10.0f;  // Divide range into 10 segments for example
-    float normalizedValue = 0.0f;
-
-    // Normalize within each segment range
-    for (float i = min; i < max; i += segmentSize) {
-        if (value >= i && value < i + segmentSize) {
-            normalizedValue = (value - i) / segmentSize;
-            break;
-        }
-    }
-    return normalizedValue * 100.0f;
-}
-float getShiftedNormalizedSize(float value, float min, float max) {
-    if (value < min) value = min;
-    if (value > max) value = max;
-
-    // Shift values by subtracting min to reduce range
-    float shiftedValue = value - min;
-    float shiftedMax = max - min;
-
-    // Normalize the shifted value
-    float normalizedValue = shiftedValue / shiftedMax;
-    return normalizedValue * 100.0f;
-}
-float getFixedPointNormalizedSize(float value, float min, float max) {
-    int scaleFactor = 1e6;  // Scale to an integer level that fits in `int`
-    int intValue = static_cast<int>(value * scaleFactor);
-    int intMin = static_cast<int>(min * scaleFactor);
-    int intMax = static_cast<int>(max * scaleFactor);
-
-    // Prevent overflow by clamping
-    if (intValue < intMin) intValue = intMin;
-    if (intValue > intMax) intValue = intMax;
-
-    // Calculate normalized value
-    float normalizedValue = (float)(intValue - intMin) / (intMax - intMin);
-    return normalizedValue * 100.0f;
-}
-std::pair<QColor, QColor> getColorMAp(float value, float min, float max, const QString& colorMap) {
-    if (value < min) value = min;
-    if (value > max) value = max;
-
-    float normalizedValue = (value - min) / (max - min);
-    QColor color;
-    QColor textColor;
-
-    if (colorMap == "greyscale") {
-        int grayValue = static_cast<int>((1 - normalizedValue) * 255);
-        color = QColor(grayValue, grayValue, grayValue);
-        textColor = (grayValue > 127) ? QColor(0, 0, 0) : QColor(255, 255, 255);
-    }
-    else if (colorMap == "bupu") {
-        int blueValue = static_cast<int>((1 - normalizedValue) * 255);
-        int purpleValue = static_cast<int>(normalizedValue * 255);
-        color = QColor(blueValue, 0, purpleValue);
-        textColor = (blueValue + purpleValue > 255) ? QColor(0, 0, 0) : QColor(255, 255, 255);
-    }
-    else if (colorMap == "gnpu") {
-        int greenValue = static_cast<int>((1 - normalizedValue) * 255);
-        int purpleValue = static_cast<int>(normalizedValue * 255);
-        color = QColor(0, greenValue, purpleValue);
-        textColor = (greenValue + purpleValue > 255) ? QColor(0, 0, 0) : QColor(255, 255, 255);
-    }
-    else {
-        // Default to greyscale if an unknown color map is provided
-        int grayValue = static_cast<int>((1 - normalizedValue) * 255);
-        color = QColor(grayValue, grayValue, grayValue);
-        textColor = (grayValue > 127) ? QColor(0, 0, 0) : QColor(255, 255, 255);
-    }
-
-    return std::make_pair(color, textColor);
-}
-
 std::map<QString, SpeciesDetailsStats> convertToStatisticsMap(const QString& formattedStatistics) {
     std::map<QString, SpeciesDetailsStats> statisticsMap;
 
     QStringList speciesStatsList = formattedStatistics.split(";", Qt::SkipEmptyParts); // Qt 5.14 and later
-
-    // qDebug() << speciesStatsList;
     QRegularExpression regex(R"(Species: (.*), Rank: (\d+), AbundanceTop: (\d+),  AbundanceMiddle: (\d+),  CountAbundanceNumerator: (\d+), MeanSelected: (-?[\d.]+), CountSelected: (\d+), MeanNotSelected: (-?[\d.]+), CountNotSelected: (\d+))");
 
     for (const QString& speciesStats : speciesStatsList) {
@@ -441,8 +313,6 @@ static QString geneTableCellTooltip(SettingsAction& settings, const QModelIndex&
         }
         return html + "<p>Differential = mean expression in the selected cells minus the mean in the other cells of the species.</p>";
     }
-
-    // column == kMeanExpressionColumn
     const SpeciesLine* highest = nullptr;
     for (const SpeciesLine& line : lines) {
         if (!highest || line.meanSelected > highest->meanSelected)
@@ -507,7 +377,6 @@ void XSCGeneDetectPlugin::init()
     shortcuts.add({ QKeySequence(Qt::MouseButton::LeftButton), "N Type", "Type of differential expression calculation" });
     shortcuts.add({ QKeySequence(Qt::MouseButton::LeftButton), "DeSelect", "Remove current gene selection scatterplot to view whole dataset scatterplot" });
     shortcuts.add({ QKeySequence(Qt::MouseButton::LeftButton), "Search", "Search all genes in the dataset" });
-    //getLearningCenterAction().setPluginTitle("Gene Identification View");
 
 
 
@@ -533,7 +402,6 @@ void XSCGeneDetectPlugin::init()
                     if (treeDataset.isValid() && _settingsAction.getGeneTableView() && selectedRow >= 0)
                     {
                         QString treeData = _settingsAction.getGeneTableView()->model()->index(selectedRow, 2).data().toString();
-                        //qDebug()<< "Tree data: " << treeData;
                         if (!treeData.isEmpty())
                         {
 
@@ -542,8 +410,6 @@ void XSCGeneDetectPlugin::init()
                             {
                                 treeDataset->setTreeData(valueStringReference);
                                 events().notifyDatasetDataChanged(treeDataset);
-                                //QString firstColumnValue = _settingsAction.getGeneTableView()->model()->index(selectedRow, 0).data().toString();
-                               // _settingsAction.getGeneNamesConnection().setString(firstColumnValue);
                             }
                         }
                     }
@@ -563,7 +429,6 @@ void XSCGeneDetectPlugin::init()
                     }
                 }
                 QString firstColumnValue = firstColumnValues.join("*%$@*@$%*");
-                //_settingsAction.getGeneNamesConnection().setString(firstColumnValue);
 
 
             }
@@ -631,7 +496,6 @@ void XSCGeneDetectPlugin::init()
                                             {
                                                 if (legendPlugin->getGuiName() == "Legend View")
                                                 {
-                                                    //legendPlugin->printChildren();
                                                     auto legendDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
                                                     if (legendDatasetPickerAction)
                                                     {
@@ -642,23 +506,7 @@ void XSCGeneDetectPlugin::init()
                                                     {
                                                         chartTitle->setString("Cell types");
                                                     }
-                                                    /*
-                                                    auto selectionColor = dynamic_cast<ColorAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Selection color"));
-                                                    if (selectionColor)
-                                                    {
-                                                        selectionColor->setColor(QColor(53, 126, 199));
-                                                    }
-                                                    auto selectionStringDelimiter = dynamic_cast<StringAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Delimiter"));
-                                                    if (selectionStringDelimiter)
-                                                    {
-                                                        selectionStringDelimiter->setString(",");
-                                                    }
-                                                    auto selectionClustersString = dynamic_cast<StringAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster Selection string"));
-                                                    if (selectionClustersString)
-                                                    {
-                                                        selectionClustersString->setString(""); //TODO
-                                                    }
-                                                    */
+
                                                 }
                                             }
                                         }
@@ -705,7 +553,6 @@ void XSCGeneDetectPlugin::init()
 
 
             _settingsAction.getRemoveRowSelection().setDisabled(true);
-            //_settingsAction.enableDisableButtonsAutomatically();
             _settingsAction.getStatusColorAction().setString(statusString);
             selectedCellStatisticsStatusBarRemove();
             selectedCellCountStatusBarAdd();
@@ -746,7 +593,6 @@ void XSCGeneDetectPlugin::init()
                         {
                             qDebug() << "XSCGeneDetectPlugin:Clearing Species Explorer selection at line 511";
                             _settingsAction.getSpeciesExplorerInMap().setSelectedOptions(autoSpecies);
-                            //_settingsAction.getRevertRowSelectionChangesToInitial().setDisabled(true);
                             geneExplorer();
                         }
 
@@ -755,7 +601,6 @@ void XSCGeneDetectPlugin::init()
                 }
 
             }
-            //_settingsAction.getRevertRowSelectionChangesToInitial().setDisabled(true);
             _settingsAction.clearTableSelection(_settingsAction.getSelectionDetailsTable());
             _settingsAction.getClearRightClickedCluster().trigger();
 
@@ -775,19 +620,10 @@ void XSCGeneDetectPlugin::init()
 
     const auto updateTableModel = [this]() -> void
         {
-            //_settingsAction.setErrorOutFlag(false);
             modifyListData();
-            //if (_settingsAction.getErroredOutFlag())
-            //{
-                //_settingsAction.getStatusColorAction().setString("E");
-
-            //}
             //else
-            //{
             _settingsAction.getRemoveRowSelection().trigger();
             _settingsAction.setPauseStatusUpdates(false);
-            //_settingsAction.getStatusColorAction().setString("C");
-        //}
 
             updatePhylogeneticTree();
 
@@ -803,8 +639,6 @@ void XSCGeneDetectPlugin::init()
 
         auto* view = _settingsAction.getGeneTableView();
         QAbstractItemModel* viewModel = view ? view->model() : nullptr;
-
-        // modifyListData() installs a QSortFilterProxyModel, so look through it to the item model
         QAbstractItemModel* sourceModel = viewModel;
         if (auto* proxy = qobject_cast<QSortFilterProxyModel*>(viewModel)) {
             sourceModel = proxy->sourceModel();
@@ -843,112 +677,68 @@ void XSCGeneDetectPlugin::init()
 
 
 
-            auto scatterplotViewFactory = mv::plugins().getPluginFactory("Scatterplot View");
-            mv::gui::DatasetPickerAction* colorDatasetPickerAction = nullptr;
-            mv::gui::DatasetPickerAction* pointDatasetPickerAction = nullptr;
-            mv::gui::ViewPluginSamplerAction* samplerActionAction = nullptr;
-
+            // Reconnect the scatterplot to the datasets restored with the project.
+            const auto scatterplotViewFactory = mv::plugins().getPluginFactory("Scatterplot View");
             if (scatterplotViewFactory) {
-                for (auto plugin : mv::plugins().getPluginsByFactory(scatterplotViewFactory)) {
-                    if (plugin->getGuiName() == "Scatterplot Embedding View") {
+                for (auto* plugin : mv::plugins().getPluginsByFactory(scatterplotViewFactory)) {
+                    if (plugin->getGuiName() != "Scatterplot Embedding View") {
+                        continue;
+                    }
 
-                        /////////
+                    auto* positionDatasetAction = dynamic_cast<DatasetPickerAction*>(
+                        plugin->findChildByPath("Settings/Datasets/Position"));
+                    if (!positionDatasetAction) {
+                        continue;
+                    }
 
-                        auto colormapScatterplot = dynamic_cast<ColorMap1DAction*>(plugin->findChildByPath("Settings/Coloring/1D Color map"));;
-                        if (colormapScatterplot)
-                        {
-                            auto legendViewFactory = mv::plugins().getPluginFactory("ChartLegend View");
-                            if (legendViewFactory)
-                            {
-                                for (auto legendPlugin : mv::plugins().getPluginsByFactory(legendViewFactory))
-                                {
-                                    if (legendPlugin->getGuiName() == "Legend View")
-                                    {
-                                        auto colormapLegend = dynamic_cast<ColorMap1DAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Color map"));
-                                        if (colormapLegend)
-                                        {
-                                            //TODO
-                                            //colormapScatterplot->publish("EvoViewer:ScatterplotColorMap");
-                                            //colormapScatterplot->setConnectionPermissionsToAll();
-                                            //colormapLegend->setConnectionPermissionsToAll();
-                                           // mv::actions().connectPrivateActions(colormapScatterplot, colormapLegend,"EvoViewer:ScatterplotColorMap");
+                    positionDatasetAction->setCurrentText("");
+                    positionDatasetAction->setCurrentDataset(
+                        _settingsAction.getScatterplotEmbeddingPointsUMAPOption().getCurrentDataset());
 
-                                           //colormapLegend->connectToPublicActionByName("EvoViewer:ScatterplotColorMap");
-                                        }
-                                    }
+                    auto* colorDatasetAction = dynamic_cast<DatasetPickerAction*>(
+                        plugin->findChildByPath("Settings/Datasets/Color"));
+                    if (colorDatasetAction) {
+                        colorDatasetAction->setCurrentText("");
+                        colorDatasetAction->setCurrentDataset(
+                            _settingsAction.getBottomClusterNamesDataset().getCurrentDataset());
+
+                        const auto legendViewFactory = mv::plugins().getPluginFactory("ChartLegend View");
+                        if (legendViewFactory) {
+                            for (auto* legendPlugin : mv::plugins().getPluginsByFactory(legendViewFactory)) {
+                                if (legendPlugin->getGuiName() != "Legend View") {
+                                    continue;
+                                }
+
+                                auto* legendDatasetAction = dynamic_cast<DatasetPickerAction*>(
+                                    legendPlugin->findChildByPath(
+                                        "ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
+                                if (legendDatasetAction) {
+                                    legendDatasetAction->setCurrentDataset(
+                                        _settingsAction.getBottomClusterNamesDataset().getCurrentDataset());
+                                }
+
+                                auto* chartTitleAction = dynamic_cast<StringAction*>(
+                                    legendPlugin->findChildByPath(
+                                        "ChartLegendViewPlugin Chart/Color Options/Chart Title"));
+                                if (chartTitleAction) {
+                                    chartTitleAction->setString("Cell types");
                                 }
                             }
                         }
+                    }
 
-
-                        ///////
-                        pointDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(plugin->findChildByPath("Settings/Datasets/Position"));
-                        if (pointDatasetPickerAction) {
-                            pointDatasetPickerAction->setCurrentText("");
-
-                            pointDatasetPickerAction->setCurrentDataset(_settingsAction.getScatterplotEmbeddingPointsUMAPOption().getCurrentDataset());
-
-                            colorDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(plugin->findChildByPath("Settings/Datasets/Color"));
-                            if (colorDatasetPickerAction)
-                            {
-                                colorDatasetPickerAction->setCurrentText("");
-                                colorDatasetPickerAction->setCurrentDataset(_settingsAction.getBottomClusterNamesDataset().getCurrentDataset());
-                                auto legendViewFactory = mv::plugins().getPluginFactory("ChartLegend View");
-                                if (legendViewFactory)
-                                {
-                                    for (auto legendPlugin : mv::plugins().getPluginsByFactory(legendViewFactory))
-                                    {
-                                        if (legendPlugin->getGuiName() == "Legend View")
-                                        {
-                                            //legendPlugin->printChildren();
-                                            auto legendDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
-                                            if (legendDatasetPickerAction)
-                                            {
-                                                legendDatasetPickerAction->setCurrentDataset(_settingsAction.getBottomClusterNamesDataset().getCurrentDataset());
-                                            }
-                                            auto chartTitle = dynamic_cast<StringAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Chart Title"));
-                                            if (chartTitle)
-                                            {
-                                                chartTitle->setString("Cell types");
-                                            }
-                                            /*
-                                            auto selectionColor = dynamic_cast<ColorAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Selection color"));
-                                            if (selectionColor)
-                                            {
-                                                selectionColor->setColor(QColor(53, 126, 199));
-                                            }
-                                            auto selectionStringDelimiter = dynamic_cast<StringAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Delimiter"));
-                                            if (selectionStringDelimiter)
-                                            {
-                                                selectionStringDelimiter->setString(",");
-                                            }
-                                            auto selectionClustersString = dynamic_cast<StringAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster Selection string"));
-                                            if (selectionClustersString)
-                                            {
-                                                selectionClustersString->setString(""); //TODO
-                                            }
-                                            */
-                                        }
-                                    }
-                                }
-
-                            }
-                            samplerActionAction = plugin->findChildByPath<mv::gui::ViewPluginSamplerAction>("Sampler");
-
-                            if (samplerActionAction)
-                            {
-                                samplerActionAction->setHtmlViewGeneratorFunction([this](const ViewPluginSamplerAction::SampleContext& toolTipContext) -> QString {
-                                    QString clusterDatasetId = _settingsAction.getSpeciesNamesDataset().getCurrentDataset().getDatasetId();
-                                    return _settingsAction.generateTooltip(toolTipContext, clusterDatasetId, true, "GlobalPointIndices");
-                                    });
-                            }
-
-                        }
+                    auto* samplerAction = plugin->findChildByPath<mv::gui::ViewPluginSamplerAction>("Sampler");
+                    if (samplerAction) {
+                        samplerAction->setHtmlViewGeneratorFunction(
+                            [this](const ViewPluginSamplerAction::SampleContext& tooltipContext) -> QString {
+                                const QString speciesDatasetId =
+                                    _settingsAction.getSpeciesNamesDataset().getCurrentDataset().getDatasetId();
+                                return _settingsAction.generateTooltip(
+                                    tooltipContext, speciesDatasetId, true, "GlobalPointIndices");
+                            });
                     }
                 }
             }
-
-
 
             _settingsAction.getProjectOpened() = true;
 
@@ -1080,7 +870,6 @@ void XSCGeneDetectPlugin::init()
     extraOptionsGroup->addAction(&_settingsAction.getOptionSelectionAction());
     extraOptionsGroup->addAction(&_settingsAction.getFilteredGeneNames());
     extraOptionsGroup->addAction(&_settingsAction.getCreateRowMultiSelectTree());
-    //extraOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneAction());
     extraOptionsGroup->addAction(&_settingsAction.getGeneNamesConnection());
     extraOptionsGroup->addAction(&_settingsAction.getHiddenShowncolumns());
     auto datasetAndLinkerOptionsGroup = new VerticalGroupAction(this, "Dataset and Linker Options");
@@ -1104,20 +893,7 @@ void XSCGeneDetectPlugin::init()
 
     auto tsneOptionsGroup = new VerticalGroupAction(this, "Options");
     tsneOptionsGroup->setIcon(mv::util::StyledIcon("tools"));
-    //tsneOptionsGroup->addAction(&_settingsAction.getUsePreComputedTSNE());
-    //tsneOptionsGroup->addAction(&_settingsAction.getTsnePerplexity());
-    //tsneOptionsGroup->addAction(&_settingsAction.getClusterCountSortingType());
-    //tsneOptionsGroup->addAction(&_settingsAction.getScatterplotReembedColorOption());
     tsneOptionsGroup->addAction(&_settingsAction.getApplyLogTransformation());
-    //tsneOptionsGroup->addAction(&_settingsAction.getTopHierarchyClusterNamesFrequencyInclusionList());
-    //tsneOptionsGroup->addAction(&_settingsAction.getMiddleHierarchyClusterNamesFrequencyInclusionList());
-    //tsneOptionsGroup->addAction(&_settingsAction.getBottomHierarchyClusterNamesFrequencyInclusionList());
-    //tsneOptionsGroup->addAction(&_settingsAction.getComputeTreesToDisplayFromHierarchy());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneAction());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsnePerplexity());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneKnn());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneDistance());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneTrigger());
 
 
     auto mainOptionsGroupLayout = new QVBoxLayout();
@@ -1160,16 +936,10 @@ void XSCGeneDetectPlugin::init()
     startsANDSearchLayout->addWidget(searchBoxWidget);
     mainOptionsLayout->addLayout(startsANDSearchLayout);
     mainOptionsLayout->addLayout(mainOptionsGroupLayout);
-    //mainOptionsLayout->addWidget(statusBarWiddget);
-    //mainOptionsLayout->addLayout(mainOptionsGroupLayout);
-    //mainOptionsLayout->addWidget(searchBoxWidget);
 
 
 
     auto linkerandtsneLayout = new QVBoxLayout();
-    //auto linkerWidget = datasetAndLinkerOptionsGroup->createCollapsedWidget(&getWidget());
-    //linkerWidget->setMaximumHeight(22);
-    //linkerandtsneLayout->addWidget(linkerWidget);
     auto tsneWidget = tsneOptionsGroup->createCollapsedWidget(&getWidget());
     tsneWidget->setMaximumHeight(22);
     linkerandtsneLayout->addWidget(tsneWidget);
@@ -1241,10 +1011,6 @@ void XSCGeneDetectPlugin::init()
     downloadLayout->addWidget(downloadWidget);
 
     mainOptionsLayout->addLayout(downloadLayout);
-
-    //mainOptionsLayout->addWidget(tsneOptionsGroup->createCollapsedWidget(&getWidget()), 3);
-    //mainOptionsLayout->addWidget(datasetAndLinkerOptionsGroup->createCollapsedWidget(&getWidget()), 2);
-    //mainOptionsLayout->addWidget(extraOptionsGroup->createCollapsedWidget(&getWidget()), 1);
 
     auto fullSettingsLayout = new QVBoxLayout();
     fullSettingsLayout->addLayout(mainOptionsLayout);
@@ -1367,8 +1133,6 @@ bool XSCGeneDetectPlugin::showGeneInSpeciesEmbedding(const QString& gene, const 
                 applyLogTransformation(resultContainerSpeciesColors);
             }
             _settingsAction.populatePointData(speciesColorDataId, resultContainerSpeciesColors, tempnumPointsColors, tempNumDimensionsColors, columnGeneColors);
-
-            //std::map<QString, std::pair<QColor, std::vector<int>>> selectedFilteredUMAPDatasetColorsMap;
             //TODO: populate the selectedFilteredUMAPDatasetColorsMap
 
 
@@ -1383,7 +1147,6 @@ bool XSCGeneDetectPlugin::showGeneInSpeciesEmbedding(const QString& gene, const 
             if (scatterplotViewFactory) {
                 for (auto plugin : mv::plugins().getPluginsByFactory(scatterplotViewFactory)) {
                     if (plugin->getGuiName() == "Scatterplot Embedding View") {
-                        //plugin->printChildren();
                         pointDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(plugin->findChildByPath("Settings/Datasets/Position"));
                         if (pointDatasetPickerAction) {
                             pointDatasetPickerAction->setCurrentText("");
@@ -1402,7 +1165,6 @@ bool XSCGeneDetectPlugin::showGeneInSpeciesEmbedding(const QString& gene, const 
                                     {
                                         if (legendPlugin->getGuiName() == "Legend View")
                                         {
-                                            //legendPlugin->printChildren();
                                             auto legendDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
                                             if (legendDatasetPickerAction)
                                             {
@@ -1496,41 +1258,7 @@ void XSCGeneDetectPlugin::geneExplorer(QString selectedSpecies)
 }
 
 void XSCGeneDetectPlugin::adjustTableWidths(const QString& value) {
-    /*
-     // Assuming _settingsAction.getHorizontalLayout() returns your QHBoxLayout
-     QHBoxLayout* layout = _settingsAction.getTableSplitter();
-     if (!layout) return;
 
-     QWidget* parentWidget = layout->parentWidget();
-     if (!parentWidget) return;
-
-     int totalWidth = parentWidget->width();
-
-     double tableViewRatio = 1;
-     double selectionDetailsTableRatio = 2;
-
-     if (value == "small") {
-         tableViewRatio = 1.2;
-         selectionDetailsTableRatio = 1.2;
-     }
-
-     int tableViewWidth = static_cast<int>(totalWidth * tableViewRatio / (tableViewRatio + selectionDetailsTableRatio));
-     int selectionDetailsTableWidth = totalWidth - tableViewWidth;
-
-     // Assuming the first two widgets in the layout are the ones we want to adjust
-     if (layout->count() >= 2) {
-         QWidget* tableViewWidget = layout->itemAt(0)->widget();
-         QWidget* selectionDetailsTableWidget = layout->itemAt(1)->widget();
-
-         if (tableViewWidget && selectionDetailsTableWidget) {
-             tableViewWidget->setMinimumWidth(tableViewWidth);
-             tableViewWidget->setMaximumWidth(tableViewWidth);
-
-             selectionDetailsTableWidget->setMinimumWidth(selectionDetailsTableWidth);
-             selectionDetailsTableWidget->setMaximumWidth(selectionDetailsTableWidth);
-         }
-     }
-     */
 }
 
 
@@ -1886,8 +1614,6 @@ protected:
                 painter.drawLine(toPixel(_minX, intercept + slope * _minX), toPixel(_maxX, intercept + slope * _maxX));
             }
         }
-
-        // points (the hovered one last, so that it is on top)
         const double radius = _pointSize / 2.0;
         for (int i = 0; i < _points.size(); ++i) {
             if (i == _hovered)
@@ -3303,7 +3029,6 @@ void XSCGeneDetectPlugin::modifyListData()
         selectedCellCountStatusBarAdd();
 
         // The new model starts with the correlation values it was created with: refresh them for the current
-        // selection (debounced, runs in the background of the event loop).
         _settingsAction.updateTraitReverseSearchFeature();
     }
     catch (const std::exception& e) {
@@ -3748,7 +3473,6 @@ void XSCGeneDetectPlugin::onGeneRowChanged(const QModelIndex& current)
     _settingsAction.getSelectedGeneAction().setString(gene);
     _settingsAction.getSelectedRowIndexAction().setString(QString::number(current.row()));
     _settingsAction.getRemoveRowSelection().setEnabled(true);
-    //_settingsAction.enableDisableButtonsAutomatically();
 
 
     // ---- 1. Read the species names and the statistics of the clicked gene from its row ----
@@ -3839,8 +3563,6 @@ void XSCGeneDetectPlugin::onGeneRowChanged(const QModelIndex& current)
                     {
                         applyLogTransformation(resultContainerColorPoints);
                     }
-                    //
-                    _settingsAction.populatePointData(datasetIdEmb, resultContainerColorPoints, rowSizeEmbd, columnSizeEmbd, columnGeneEmbd);
 
                 }
             }
@@ -4466,7 +4188,7 @@ void XSCGeneDetectPlugin::updatePhylogeneticTree()
 {
     if (_settingsAction.getGeneTableView())
     {
-        QString treeData = "";// = _settingsAction.getGeneTableView()->model()->index(0, 2).data().toString();
+        QString treeData;
         QTableView* geneTableView = _settingsAction.getGeneTableView();
         QAbstractItemModel* model = geneTableView->model();
         if (model != nullptr)
@@ -4501,7 +4223,6 @@ void XSCGeneDetectPlugin::updatePhylogeneticTree()
             }
             else {
                 // Handle the case where the "Statistics" column is not found
-                //std::cerr << "Statistics column not found in the model." << std::endl;
             }
 
         }
@@ -4534,7 +4255,6 @@ void XSCGeneDetectPlugin::updateSpeciesData(QJsonObject& node, const std::map<QS
             QString clusterNames = "N/A";
             if (_settingsAction.getTsneDatasetClusterColors().isValid())
             {
-                //auto clusterDataset = mv::data().getDataset<Clusters>(_tsneDatasetClusterColors.getDatasetId());
 
                 auto clusterValues = _settingsAction.getTsneDatasetClusterColors()->getClusters();
 
@@ -4627,7 +4347,6 @@ void XSCGeneDetectPlugin::updateTreeData(QJsonObject& node, const std::map<QStri
             QString clusterNames = "N/A";
             if (_settingsAction.getTsneDatasetClusterColors().isValid())
             {
-                //auto clusterDataset = mv::data().getDataset<Clusters>(_tsneDatasetClusterColors.getDatasetId());
 
                 auto clusterValues = _settingsAction.getTsneDatasetClusterColors()->getClusters();
 
@@ -4705,74 +4424,7 @@ void XSCGeneDetectPlugin::updateTreeData(QJsonObject& node, const std::map<QStri
         node["children"] = children; // Update the modified array back into the parent JSON object
     }
 }
-/*
-void XSCGeneDetectPlugin::onDataEvent(mv::DatasetEvent* dataEvent)
-{
-    // Get smart pointer to dataset that changed
-    const auto changedDataSet = dataEvent->getDataset();
 
-    // Get GUI name of the dataset that changed
-    const auto datasetGuiName = changedDataSet->getGuiName();
-
-    // The data event has a type so that we know what type of data event occurred (e.g. data added, changed, removed, renamed, selection changes)
-    switch (dataEvent->getType()) {
-
-        // A points dataset was added
-        case EventType::DatasetAdded:
-        {
-            // Cast the data event to a data added event
-            const auto dataAddedEvent = static_cast<DatasetAddedEvent*>(dataEvent);
-
-            // Get the GUI name of the added points dataset and print to the console
-            qDebug() << datasetGuiName << "was added";
-
-            break;
-        }
-
-        // Points dataset data has changed
-        case EventType::DatasetDataChanged:
-        {
-            // Cast the data event to a data changed event
-            const auto dataChangedEvent = static_cast<DatasetDataChangedEvent*>(dataEvent);
-
-            // Get the name of the points dataset of which the data changed and print to the console
-            qDebug() << datasetGuiName << "data changed";
-
-            break;
-        }
-
-        // Points dataset data was removed
-        case EventType::DatasetRemoved:
-        {
-            // Cast the data event to a data removed event
-            const auto dataRemovedEvent = static_cast<DatasetRemovedEvent*>(dataEvent);
-
-            // Get the name of the removed points dataset and print to the console
-            qDebug() << datasetGuiName << "was removed";
-
-            break;
-        }
-
-        // Points dataset selection has changed
-        case EventType::DatasetDataSelectionChanged:
-        {
-            // Cast the data event to a data selection changed event
-            const auto dataSelectionChangedEvent = static_cast<DatasetDataSelectionChangedEvent*>(dataEvent);
-
-            // Get the selection set that changed
-            const auto& selectionSet = changedDataSet->getSelection<Points>();
-
-            // Print to the console
-            qDebug() << datasetGuiName << "selection has changed";
-
-            break;
-        }
-
-        default:
-            break;
-    }
-}
-*/
 
 void XSCGeneDetectPlugin::fromVariantMap(const QVariantMap& variantMap)
 {
@@ -4780,8 +4432,6 @@ void XSCGeneDetectPlugin::fromVariantMap(const QVariantMap& variantMap)
 
     mv::util::variantMapMustContain(variantMap, "CSCGDV:XSC Gene Detect Plugin Settings");
     _settingsAction.fromVariantMap(variantMap["CSCGDV:XSC Gene Detect Plugin Settings"].toMap());
-    // modifyTableData();
-    // _settingsAction.getStartComputationTriggerAction().trigger();
 
 }
 
@@ -4811,21 +4461,6 @@ mv::DataTypes XSCGeneDetectPluginFactory::supportedDataTypes() const
 mv::gui::PluginTriggerActions XSCGeneDetectPluginFactory::getPluginTriggerActions(const mv::Datasets& datasets) const
 {
     PluginTriggerActions pluginTriggerActions;
-    /*
-    const auto getPluginInstance = [this]() -> XSCGeneDetectPlugin* {
-        return dynamic_cast<XSCGeneDetectPlugin*>(plugins().requestViewPlugin(getKind()));
-    };
 
-    const auto numberOfDatasets = datasets.count();
-
-    if (numberOfDatasets >= 1 && PluginFactory::areAllDatasetsOfTheSameType(datasets, PointType)) {
-        auto pluginTriggerAction = new PluginTriggerAction(const_cast<XSCGeneDetectPluginFactory*>(this), this, "XSCGeneDetect View", "View gene data", getIcon(), [this, getPluginInstance, datasets](PluginTriggerAction& pluginTriggerAction) -> void {
-            for (auto dataset : datasets)
-                getPluginInstance();
-        });
-
-        pluginTriggerActions << pluginTriggerAction;
-    }
-    */
     return pluginTriggerActions;
 }
