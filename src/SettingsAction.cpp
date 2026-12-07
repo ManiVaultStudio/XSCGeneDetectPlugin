@@ -229,7 +229,7 @@ namespace {
             pointDataset->populateDataForDimensions(chunkData, geneChunkIndices, pointIndices);
 
             for (int pointIndex = 0; pointIndex < pointCount; ++pointIndex) {
-                const int rowOffset = pointIndex * chunkSize;
+                const std::size_t rowOffset = static_cast<std::size_t>(pointIndex) * static_cast<std::size_t>(chunkSize);
                 for (int geneOffset = 0; geneOffset < chunkSize; ++geneOffset) {
                     chunkMeans[geneOffset] += chunkData[rowOffset + geneOffset];
                 }
