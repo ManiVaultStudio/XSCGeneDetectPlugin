@@ -217,7 +217,7 @@ namespace {
         std::vector<float> chunkData;
         std::vector<float> chunkMeans;
 
-        const int pointCount = static_cast<int>(pointIndices.size());
+        const std::size_t pointCount = pointIndices.size();
 
         for (int start = 0; start < static_cast<int>(allGeneIndices.size()); start += kGeneChunkSize) {
             const int chunkSize = std::min(kGeneChunkSize, static_cast<int>(allGeneIndices.size()) - start);
@@ -259,7 +259,7 @@ namespace {
         std::vector<float> chunkData;
         std::vector<float> chunkMeans;
         std::vector<float> chunkDetection;
-        const int pointCount = static_cast<int>(pointIndices.size());
+        const std::size_t pointCount = pointIndices.size();
 
         for (int start = 0; start < static_cast<int>(allGeneIndices.size()); start += kGeneChunkSize) {
             const int chunkSize = std::min(kGeneChunkSize, static_cast<int>(allGeneIndices.size()) - start);
