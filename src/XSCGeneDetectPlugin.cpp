@@ -1331,6 +1331,19 @@ bool XSCGeneDetectPlugin::showGeneInSpeciesEmbedding(const QString& gene, const 
 
         if (selectedSpeciesIndices.size() > 0)
         {
+            auto scatterplotViewFactory = mv::plugins().getPluginFactory("Scatterplot View");
+            if (scatterplotViewFactory) {
+                for (auto plugin : mv::plugins().getPluginsByFactory(scatterplotViewFactory)) {
+                    if (plugin->getGuiName() != "Scatterplot Embedding View")
+                        continue;
+
+                    // The view caches the displayed point count. Unload the previous
+                    // positions before resizing the same dataset for another species list.
+                    if (auto* view = dynamic_cast<ViewPlugin*>(plugin))
+                        view->loadData({ Dataset<Points>() });
+                }
+            }
+
             std::vector<float> resultContainerSpeciesUMAP(selectedSpeciesIndices.size() * umapPointsDataset->getNumDimensions());
             umapPointsDataset->populateDataForDimensions(resultContainerSpeciesUMAP, geneIndicesSpecies, selectedSpeciesIndices);
             auto speciesDataId = _settingsAction.getFilteredUMAPDatasetPoints().getDatasetId();
@@ -1375,7 +1388,6 @@ bool XSCGeneDetectPlugin::showGeneInSpeciesEmbedding(const QString& gene, const 
             _settingsAction.populateClusterData(speciesClusterDataId, selectedFilteredUMAPDatasetColorsMap);
 
 
-            auto scatterplotViewFactory = mv::plugins().getPluginFactory("Scatterplot View");
             mv::gui::DatasetPickerAction* colorDatasetPickerAction = nullptr;
             mv::gui::DatasetPickerAction* pointDatasetPickerAction = nullptr;
             mv::gui::ViewPluginSamplerAction* samplerActionAction = nullptr;
@@ -1386,15 +1398,25 @@ bool XSCGeneDetectPlugin::showGeneInSpeciesEmbedding(const QString& gene, const 
                         //plugin->printChildren();
                         pointDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(plugin->findChildByPath("Settings/Datasets/Position"));
                         if (pointDatasetPickerAction) {
-                            pointDatasetPickerAction->setCurrentText("");
-
-                            pointDatasetPickerAction->setCurrentDataset(_settingsAction.getFilteredUMAPDatasetPoints());
+                            auto* view = dynamic_cast<ViewPlugin*>(plugin);
+                            if (!view)
+                                continue;
+                            view->loadData({ _settingsAction.getFilteredUMAPDatasetPoints() });
 
                             colorDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(plugin->findChildByPath("Settings/Datasets/Color"));
                             if (colorDatasetPickerAction)
                             {
-                                colorDatasetPickerAction->setCurrentText("");
-                                colorDatasetPickerAction->setCurrentDataset(_settingsAction.getFilteredUMAPDatasetColors());
+                                if (auto* colorSpace = plugin->findChildByPath<OptionAction>("Settings/Coloring/Color space"))
+                                    colorSpace->setCurrentText("Scalar (1D)");
+
+                                {
+                                    // Each picker emits while Scatterplot is still binding the others.
+                                    // Defer those color refreshes until the complete single-channel binding exists.
+                                    const QSignalBlocker first(plugin->findChildByPath("Settings/Coloring/Dimension"));
+                                    const QSignalBlocker second(plugin->findChildByPath("Settings/Coloring/Dimension 2"));
+                                    const QSignalBlocker third(plugin->findChildByPath("Settings/Coloring/Dimension 3"));
+                                    colorDatasetPickerAction->setCurrentDataset(_settingsAction.getFilteredUMAPDatasetColors());
+                                }
                                 auto legendViewFactory = mv::plugins().getPluginFactory("ChartLegend View");
                                 if (legendViewFactory)
                                 {
