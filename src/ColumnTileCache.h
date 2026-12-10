@@ -74,7 +74,9 @@ private:
         {
         XSC_TRACE("gene.block-cache.pack");
         auto coded = RowValueCodes::encode(data, rows, columns, _elementSize);
-        const bool useCodes = coded.valid && (coded.allZero || coded.codes.size() + coded.dictionary.size() < rows * columns * _elementSize * 3 / 4);
+        const bool useCodes = coded.valid && (coded.allZero ||
+            static_cast<std::size_t>(coded.codes.size()) + static_cast<std::size_t>(coded.dictionary.size()) <
+                rows * columns * _elementSize * 3 / 4);
         dictionaryUsed = useCodes;
         const char* packingData = useCodes ? coded.codes.constData() : data;
         const auto packingSize = useCodes ? 1 : _elementSize;

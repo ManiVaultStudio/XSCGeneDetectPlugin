@@ -785,6 +785,8 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                         //stopCodeTimer("Part6.2");
                         //startCodeTimer("Part7");
                         //startCodeTimer("Part7.1");
+                        if (_selectedIndicesFromStorage.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
+                            throw std::length_error("Selected point count exceeds the supported dataset size");
                         int selectedIndicesFromStorageSize = static_cast<int>(_selectedIndicesFromStorage.size());
                         int pointsDatasetColumnsSize = static_cast<int>(pointsDatasetallColumnIndices.size());
                         int embeddingDatasetColumnsSize = static_cast<int>(embeddingDatasetColumnIndices.size());
@@ -803,12 +805,10 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
 
                         //first thread start
                         //auto future1 = std::async(std::launch::async, [&]() {
-                            //pointsDatasetRaw->populateDataForDimensions(resultContainerForSelectedPoints, pointsDatasetallColumnIndices, _selectedIndicesFromStorage);
                            // });
 
                         //second thread start
                        // auto future2 = std::async(std::launch::async, [&]() {
-                            //embeddingDatasetRaw->populateDataForDimensions(resultContainerForSelectedEmbeddingPoints, embeddingDatasetColumnIndices, _selectedIndicesFromStorage);
                            // });
 
 
@@ -1023,13 +1023,33 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                                     auto umapDatasetRaw = mv::data().getDataset<Points>(umapDataset->getId());
                                     auto dimNames = umapDatasetRaw->getDimensionNames();
                                     int preComputedEmbeddingColumnsSize = umapDatasetRaw->getNumDimensions();
-                                    std::vector<float> resultContainerPreComputedUMAP(selectedIndicesFromStorageSize * preComputedEmbeddingColumnsSize);
+                                    std::vector<float> resultContainerPreComputedUMAP;
                                     std::vector<int> preComputedEmbeddingColumnIndices(preComputedEmbeddingColumnsSize);
-
                                     std::iota(preComputedEmbeddingColumnIndices.begin(), preComputedEmbeddingColumnIndices.end(), 0);
 
                                     logUpdateStage("reading selected precomputed embedding");
-                                    umapDatasetRaw->populateDataForDimensions(resultContainerPreComputedUMAP, preComputedEmbeddingColumnIndices, _selectedIndicesFromStorage);
+                                    const auto fullUmapPoints = umapDatasetRaw->getFullDataset<Points>();
+                                    if (!fullUmapPoints.isValid())
+                                        throw std::runtime_error("Unable to access the full precomputed embedding dataset");
+
+                                    const auto selectedRowCount = _selectedIndicesFromStorage.size();
+                                    const auto embeddingColumnCount = preComputedEmbeddingColumnIndices.size();
+                                    if (embeddingColumnCount != 0 && selectedRowCount >
+                                        std::numeric_limits<std::size_t>::max() / embeddingColumnCount)
+                                        throw std::length_error("Selected precomputed embedding is too large");
+                                    resultContainerPreComputedUMAP.resize(selectedRowCount * embeddingColumnCount);
+
+                                    const auto workerThreads = static_cast<int>(PointStreaming::workerCount(
+                                        0, selectedRowCount));
+                                    for (std::size_t columnIndex = 0; columnIndex < embeddingColumnCount; ++columnIndex) {
+                                        const auto values = PointStreaming::fetchColumnValues(
+                                            fullUmapPoints.get(), preComputedEmbeddingColumnIndices[columnIndex],
+                                            _selectedIndicesFromStorage, {}, {}, workerThreads);
+                                        if (values.size() != selectedRowCount)
+                                            throw std::runtime_error("Precomputed embedding read returned an incomplete column");
+                                        for (std::size_t rowIndex = 0; rowIndex < selectedRowCount; ++rowIndex)
+                                            resultContainerPreComputedUMAP[rowIndex * embeddingColumnCount + columnIndex] = values[rowIndex];
+                                    }
                                     logUpdateStage("selected precomputed embedding read");
 
                                     QString datasetId = _selectedPointsTSNEDataset->getId();
@@ -1186,6 +1206,8 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                     std::vector<SpeciesComputationMeta> speciesComputationMeta;
                     speciesComputationMeta.reserve(speciesValuesAll.size());
 
+                    if (_selectedIndicesFromStorage.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
+                        throw std::length_error("Selected point count exceeds the supported dataset size");
                     const int selectedIndicesFromStorageSize = static_cast<int>(_selectedIndicesFromStorage.size());
                     std::vector<int> selectedPointSpeciesIndex(selectedIndicesFromStorageSize, -1);
                     std::vector<std::vector<int>> selectedGlobalIndicesPerSpecies;
@@ -2174,8 +2196,11 @@ void SettingsAction::precomputeTreesFromHierarchy()
                             }
                         }
 
-                        for (int i = 0; i < geneExpressionVec.size(); ++i) {
-                            int rank = (option == SelectionOption::NegativeTopN) ? geneExpressionVec.size() - i : i + 1;
+                        if (geneExpressionVec.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
+                            throw std::length_error("Gene ranking exceeds the supported result size");
+                        const auto geneCount = static_cast<int>(geneExpressionVec.size());
+                        for (int i = 0; i < geneCount; ++i) {
+                            const int rank = (option == SelectionOption::NegativeTopN) ? geneCount - i : i + 1;
                             rankingMap[geneExpressionVec[i].first].emplace_back(speciesName, rank);
                         }
                     }

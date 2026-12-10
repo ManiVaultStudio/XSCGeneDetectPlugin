@@ -5,6 +5,8 @@ cmake_minimum_required(VERSION 3.22)
 # -----------------------------------------------------------------------------
 PROJECT("XSCGeneDetectPlugin")
 
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+
 # -----------------------------------------------------------------------------
 # CMake Options
 # -----------------------------------------------------------------------------
@@ -129,7 +131,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE "${MV_CSCTMD_INSTALL_DIR}/$<C
 # Target properties
 # -----------------------------------------------------------------------------
 # Request C++17
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
+target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_20)
 target_compile_definitions(${PROJECT_NAME} PRIVATE XSC_USE_MANIVAULT_TEMP=1)
 if(MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE /bigobj /FS)
@@ -197,3 +199,17 @@ if(MSVC)
     set_property(TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY $<IF:$<CONFIG:DEBUG>,${ManiVault_INSTALL_DIR}/debug,${ManiVault_INSTALL_DIR}/release>)
     set_property(TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_COMMAND $<IF:$<CONFIG:DEBUG>,${ManiVault_INSTALL_DIR}/debug/ManiVault\ Studio.exe,${ManiVault_INSTALL_DIR}/release/ManiVault\ Studio.exe>)
 endif()
+
+if(MV_BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
+set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "AnalysisPlugins")
+
+# Keep core projects grouped when this plugin is configured in the local solution.
+foreach(_core_target IN ITEMS MV_Application Core)
+    if(TARGET ${_core_target})
+        set_target_properties(${_core_target} PROPERTIES FOLDER "Core")
+    endif()
+endforeach()

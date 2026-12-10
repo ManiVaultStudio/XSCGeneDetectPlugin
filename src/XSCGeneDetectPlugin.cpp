@@ -5533,14 +5533,7 @@ void XSCGeneDetectPlugin::prepareGeneClick(const QPersistentModelIndex& current)
                 const auto width = job->embedding->getNumDimensions();
                 job->coordinates = std::make_shared<std::vector<float>>(static_cast<std::size_t>(count) * width);
                 std::size_t firstRow = 0, offset = 0;
-                const auto backend = job->embedding->getStorageBackendType();
-                if (!backend || *backend == Points::StorageBackendType::Dense) {
-                    std::vector<int> dimensions(width);
-                    std::iota(dimensions.begin(), dimensions.end(), 0);
-                    job->embedding->populateDataForDimensions(*job->coordinates, dimensions);
-                    firstRow = count;
-                }
-                else job->embedding->visitRange(0, count, 0, width, [&](const PointDataAccessView& view) {
+                job->embedding->visitRange(0, count, 0, width, [&](const PointDataAccessView& view) {
                     if (job->cancelled) throw std::runtime_error("Cancelled");
                     if (firstRow + view.rows > count || offset + view.columns > width)
                         throw std::runtime_error("Unexpected embedding read shape");

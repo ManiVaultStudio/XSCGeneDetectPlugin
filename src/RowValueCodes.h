@@ -125,8 +125,9 @@ struct RowValueCodes {
     static bool decode(const QByteArray& codes, const QByteArray& dictionary, std::size_t rows, std::size_t columns, char* output,
         bool columnMajor = false, std::size_t columnBase = 0, const std::vector<std::size_t>& selectedRows = {}) {
         const auto header = (rows + 1) * 4;
-        if (codes.size() != rows * columns || dictionary.size() < header) return false;
-        const auto values = (dictionary.size() - header) / 4;
+        if (static_cast<std::size_t>(codes.size()) != rows * columns ||
+            static_cast<std::size_t>(dictionary.size()) < header) return false;
+        const auto values = (static_cast<std::size_t>(dictionary.size()) - header) / 4;
         const auto count = selectedRows.empty() ? rows : selectedRows.size();
         for (std::size_t i = 0; i < count; ++i) {
             const auto row = selectedRows.empty() ? i : selectedRows[i];
