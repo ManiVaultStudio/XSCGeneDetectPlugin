@@ -161,59 +161,8 @@ void stopCodeTimer(const std::string& message) {
 }
 
 
-/*
-float calculateMeanLogTransformed(const std::vector<float>& v) {
-    XSC_TRACE("calculateMeanLogTransformed");
-    if (v.empty())
-        return 0.0f;
-
-    // Use a lambda to filter and log-transform positive values only
-    auto logTransform = [](float value) -> float {
-        return value > 0.0f ? std::log(value) : 0.0f;
-        };
-
-    // Count how many positive values are present
-    size_t positiveCount = std::count_if(v.begin(), v.end(), [](float value) { return value > 0.0f; });
-
-    // If there are no positive values, return 0 to avoid division by zero
-    if (positiveCount == 0)
-        return 0.0f;
 
 
-
-    #ifdef _WIN32
-    float sum = std::transform_reduce(std::execution::par, v.begin(), v.end(), 0.0f, std::plus<>(), logTransform);
-    #else
-    float sum = std::transform_reduce(v.begin(), v.end(), 0.0f, std::plus<>(), logTransform);
-    #endif
-
-    return sum / static_cast<float>(positiveCount);
-}
-*/
-/*
-std::string jsonToNewick(const nlohmann::json& node, const std::vector<QString>& species) {
-    XSC_TRACE("jsonToNewick");
-    std::string newick;
-    if (node.contains("children")) {
-        newick += "(";
-        for (const auto& child : node["children"]) {
-            newick += jsonToNewick(child, species) + ",";
-        }
-        newick = newick.substr(0, newick.size() - 1);  // Remove trailing comma
-        newick += ")";
-    }
-    if (node.contains("name")) {
-        std::string nodeName = node["name"].get<std::string>();
-        auto it = std::find_if(species.begin(), species.end(), [&nodeName](const QString& str) {
-            return str.compare(QString::fromStdString(nodeName)) == 0;
-            });
-        if (it != species.end()) {
-            newick += std::to_string(std::distance(species.begin(), it) + 1);  // Indices start from 1
-        }
-    }
-    return newick;
-}
-*/
 bool areSameIgnoreOrder(const QStringList& list1, const QStringList& list2) {
     XSC_TRACE("areSameIgnoreOrder");
     if (list1.size() != list2.size()) {
