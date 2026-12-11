@@ -149,7 +149,6 @@ void SettingsAction::removeDatasets(const QStringList& datasetIds)
         }
     }
 
-    // id -> dataset pointer (NO COPYING)
     QHash<QString, Dataset<DatasetImpl>> idToDataset;
     idToDataset.reserve(datasetIds.size());
 
@@ -210,7 +209,6 @@ void SettingsAction::removeDatasets(const QStringList& datasetIds)
     for (const auto& id : ids) {
         auto ds = idToDataset.value(id);
         if (ds.isValid()) {
-            //qDebug() << "Deleting:" << ds->getId() << "with name:" << ds->getGuiName()
                 //<< "depth:" << depthCache[id];
 
             mv::data().removeDataset(ds);
@@ -1030,7 +1028,6 @@ void SettingsAction::exportTableViewToCSVPerGene(QTableView* tableView) {
 void SettingsAction::enableActions()
 {
     XSC_TRACE("SettingsAction::enableActions");
-    //_startComputationTriggerAction.setDisabled(false);
     _topNGenesFilter.setDisabled(false);
     _typeofTopNGenes.setDisabled(false);
     _clusterCountSortingType.setDisabled(false);
@@ -1140,43 +1137,13 @@ void SettingsAction::enableDisableButtonsAutomatically()
     }
     _revertRowSelectionChangesToInitial.setDisabled(false);
     _speciesExplorerInMapTrigger.setDisabled(false);
-    //if (!stringActionHasOptions)
-    //{
-    //    _revertRowSelectionChangesToInitial.setDisabled(true);
-    //}
-    //else
-    //{
-    //    if (!optionsActionHasOptions)
-    //    {
-
-    //        _revertRowSelectionChangesToInitial.setDisabled(false);
-    //    }
-    //    else
-    //    {
-    //        if (bothListsEqual)
-    //        {
-
-    //            _revertRowSelectionChangesToInitial.setDisabled(true);
-    //        }
-    //        else
-    //        {
-
-    //            _revertRowSelectionChangesToInitial.setDisabled(false);
-    //        }
-    //    }
-    //}
 
 
 
-    //if (!optionsActionHasOptions)
-    //{
-    //    _speciesExplorerInMapTrigger.setDisabled(true);
 
-    //}
-    //else 
-    //{
-    //    _speciesExplorerInMapTrigger.setDisabled(false);
-    //}
+
+
+
 
 
 
@@ -1301,9 +1268,6 @@ void SettingsAction::removeSelectionTableRows(QStringList* selectedLeaves)
         return;
     }
 
-    //auto colorValues = getSystemModeColor();
-    //auto systemColor = colorValues[0];
-    //auto valuesColor = colorValues[1];
 
     // Iterate through all rows
     for (int row = 0; row < model->rowCount(); ++row) {

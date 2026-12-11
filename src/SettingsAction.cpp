@@ -7,7 +7,7 @@
 #include <Application.h>
 #include <Task.h>
 #include <workflow/WorkflowOptions.h>
-#include<string>  
+#include<string>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QMap>
@@ -18,12 +18,7 @@
 #include <QWebEngineView>
 #include <XSCTreeData/XSCTreeData.h>
 #include <numeric>   // for std::reduce
-//#include "lib/Distance/annoylib.h"
-//#include "lib/Distance/kissrandom.h"
 #include <QtConcurrent>
-//#include "lib/JSONnlohmann/json.hpp"
-//#include "lib/Clustering/fastcluster.h"
-//#include "lib/NewickComparator/newick_comparator.h" //https://github.com/MaciejSurowiec/Maximum_agreement_subtree_problem
 #include <sstream>
 #include <stack>
 #include <algorithm> // for std::find
@@ -99,8 +94,6 @@ Stats combineStatisticsSingle(const StatisticsSingle& selected, const Statistics
     combinedStats.meanSelected = selected.meanVal;
     combinedStats.countSelected = selected.countVal;
 
-    //combinedStats.meanAll = allSelected.meanVal;
-    //combinedStats.countAll = allSelected.countVal;
 
     combinedStats.meanNonSelected = nonSelected.meanVal;
     combinedStats.countNonSelected = nonSelected.countVal;
@@ -124,7 +117,6 @@ StatisticsSingle calculateStatistics(const std::vector<float>& data) {
 #else
     sum = std::reduce(data.begin(), data.end(), 0.0f);
 #endif
-    //sum= std::accumulate(v.begin(), v.end(), 0.0);
     float mean = std::round((sum / count) * 100.0f) / 100.0f;
 
     return { mean, count };
@@ -1522,7 +1514,6 @@ void buildDeStatistics(const std::vector<const std::vector<float>*>& means, cons
 }
 
 // Preserve the existing statistics text interface for exports and linked views,
-// while constructing it only for genes that are actually inspected.
 class LazyStatisticsItem : public QStandardItem {
 public:
     explicit LazyStatisticsItem(std::function<QString()> formatter) : _formatter(std::move(formatter)) {}

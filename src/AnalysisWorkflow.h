@@ -31,7 +31,6 @@ private:
 };
 
 // GUI-thread state only. Worker cancellation belongs to the captured atomic
-// token; finishing a worker does not make its result current or publishable.
 class AnalysisWorkflow {
 public:
     enum class Phase { Idle, Reading, Computing };

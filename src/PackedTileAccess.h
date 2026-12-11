@@ -113,7 +113,6 @@ public:
         }
         XSC_TIMING_VALUE("gene.block-cache.miss", 1);
         // Interactive reads should not build the full-width disk cache on a
-        // miss. A subsequent bulk scan can still pack the decoded tile.
         return read(points, storage, tileRow, column / storage->columnTileSize(), false);
     }
     static Lease readColumn(Points* points, const std::shared_ptr<Storage>& storage, std::uint64_t tileRow, std::uint64_t column,

@@ -93,7 +93,6 @@ private:
         char* layoutBytes = layout.data();
         // A short row band keeps source pages hot while filling every stripe.
         // The old stripe-first loop revisited a 16 MB tile with a wide stride
-        // for every block, thrashing translation/data caches during Update.
         for (std::size_t band = 0; band < rows; band += 16)
             for (std::size_t first = 0; first < columns; first += stripeWidth) {
                 const auto width = std::min(stripeWidth, columns - first);

@@ -24,7 +24,6 @@ void SettingsAction::triggerTrippleHierarchyFrequencyChange()
     }
     _clusterSpeciesFrequencyMap.clear();
     auto startTimer = std::chrono::high_resolution_clock::now();
-    //qDebug() << "computeFrequencyMapForHierarchyItemsChange for all 3 levels Start";
 
     if (!_speciesNamesDataset.getCurrentDataset().isValid() || !_mainPointsDataset.getCurrentDataset().isValid() || !_topClusterNamesDataset.getCurrentDataset().isValid() || !_middleClusterNamesDataset.getCurrentDataset().isValid() || !_bottomClusterNamesDataset.getCurrentDataset().isValid()) {
         qDebug() << "Datasets are not valid";
@@ -551,8 +550,6 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
     }
 
     try {
-        // _startComputationTriggerAction.setDisabled(true);
-        //startCodeTimer("Part1");
 
         int groupIDDeletion = 10;
         int groupID1 = 10 * 2;
@@ -579,27 +576,18 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
         bool isValid = false;
 
         QString referenceTreedatasetId = "";
-        //stopCodeTimer("Part1");
-        //startCodeTimer("Part2");
         if (!pointsDataset.isValid() || !embeddingDataset.isValid() || !speciesDataset.isValid() || !clusterDataset.isValid() || !referenceTreeDataset.isValid())
         {
             qDebug() << "No datasets selected";
-            //_startComputationTriggerAction.setDisabled(false);
             return false;
         }
-        /*if (_selectedPointsTSNEDataset.isValid())
-        {
-            _selectedPointsTSNEDataset->setSelectionIndices({});
-        }*/
-        //stopCodeTimer("Part2");
-        //startCodeTimer("Part3");
+
         _clusterNameToGeneNameToExpressionValue.clear();
         referenceTreedatasetId = referenceTreeDataset->getId();
         isValid = speciesDataset->getParent() == pointsDataset && clusterDataset->getParent() == pointsDataset && embeddingDataset->getParent() == pointsDataset;
         if (!isValid)
         {
             qDebug() << "Datasets are not valid";
-            //_startComputationTriggerAction.setDisabled(false);
             return false;
         }
         _selectedIndicesFromStorage.clear();
@@ -624,8 +612,6 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
         if (_topHierarchyClusterMap.empty()) {
             computeHierarchyAppearanceVector();
         }
-        //stopCodeTimer("Part3");
-        //startCodeTimer("Part4");
         std::vector<int> embeddingDatasetColumnIndices(embeddingDatasetallColumnNameList.size());
         std::iota(embeddingDatasetColumnIndices.begin(), embeddingDatasetColumnIndices.end(), 0);
 
@@ -633,12 +619,10 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
         std::iota(pointsDatasetallColumnIndices.begin(), pointsDatasetallColumnIndices.end(), 0);
         qInfo() << "[Update] input:" << pointsDatasetRaw->getNumPoints() << "cells,"
                 << _selectedIndicesFromStorage.size() << "selected," << pointsDatasetallColumnIndices.size() << "genes";
-        //stopCodeTimer("Part4");
         {
 
             if (_selectedIndicesFromStorage.size() > 0 && embeddingDatasetColumnIndices.size() > 0)
             {
-                //startCodeTimer("Part5");
                 auto speciesDatasetRaw = mv::data().getDataset<Clusters>(speciesDataset->getId());
                 auto clusterDatasetRaw = mv::data().getDataset<Clusters>(clusterDataset->getId());
                 auto clusterDatasetName = clusterDatasetRaw->getGuiName();
@@ -647,28 +631,11 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
 
                 std::map<QString, std::pair<QColor, std::vector<int>>> selectedClustersMap;
                 std::map<QString, std::pair<QColor, std::vector<int>>> selectedSpeciesMap;
-                //stopCodeTimer("Part5");
                 if (!speciesValuesAll.empty() && !clustersValuesAll.empty())
                 {
 
-                    //if (_selectedPointsTSNEDataset.isValid())
-                    //{
-                        //auto datasetIDLowRem = _selectedPointsTSNEDataset.getDatasetId();
-                        //mv::events().notifyDatasetAboutToBeRemoved(_selectedPointsTSNEDataset);
-                        //mv::data().removeDataset(_selectedPointsTSNEDataset);
-                        //mv::events().notifyDatasetRemoved(datasetIDLowRem, PointType);
-                    //}
 
-                   // _selectedPointsDataset = Dataset<Points>();
-                    //_selectedPointsEmbeddingDataset = Dataset<Points>();
-                    //startCodeTimer("Part6.1");
-                    /*if (!_selectedPointsDataset.isValid())
-                    {
-                        _selectedPointsDataset = mv::data().createDataset("Points", "SelectedPointsDataset");
-                        _selectedPointsDataset->setGroupIndex(10);
-                        mv::events().notifyDatasetAdded(_selectedPointsDataset);
 
-                    }*/
 
                     // The selection was just read from this dataset. Setting it again
                     // needlessly resolves all linked selections before creating the subset.
@@ -744,14 +711,7 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
 
 
 
-                    /*if (!_selectedPointsEmbeddingDataset.isValid())
-                    {
-                        _selectedPointsEmbeddingDataset = mv::data().createDataset("Points", "TSNEDataset", _selectedPointsDataset);
-                        _selectedPointsEmbeddingDataset->setGroupIndex(10);
-                        trackTemporaryDataset(_selectedPointsEmbeddingDataset->getId(), 10);
-                        mv::events().notifyDatasetAdded(_selectedPointsEmbeddingDataset);
 
-                    }*/
 
 
                     if (!_geneSimilarityPoints.isValid())
@@ -769,22 +729,14 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                         mv::events().notifyDatasetAdded(_geneSimilarityClusterColoring);
 
                     }
-                    //_geneSimilarityClusters.clear();
-                    //stopCodeTimer("Part6.1");
                     logUpdateStage("temporary datasets prepared");
                     if (_selectedPointsDataset.isValid() && _selectedPointsEmbeddingDataset.isValid() && _tsneDatasetSpeciesColors.isValid() && _tsneDatasetClusterColors.isValid() && _geneSimilarityPoints.isValid() && _geneSimilarityClusterColoring.isValid())
                     {
-                        //startCodeTimer("Part6.2");
-                        //_tsneDatasetSpeciesColors->getClusters() = QVector<Cluster>();
                         //events().notifyDatasetDataChanged(_tsneDatasetSpeciesColors);
-                        //_tsneDatasetClusterColors->getClusters() = QVector<Cluster>();
                         //events().notifyDatasetDataChanged(_tsneDatasetClusterColors);
                         _geneSimilarityClusterColoring->getClusters() = QVector<Cluster>();
                         events().notifyDatasetDataChanged(_geneSimilarityClusterColoring);
                         logUpdateStage("gene similarity views cleared");
-                        //stopCodeTimer("Part6.2");
-                        //startCodeTimer("Part7");
-                        //startCodeTimer("Part7.1");
                         if (_selectedIndicesFromStorage.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
                             throw std::length_error("Selected point count exceeds the supported dataset size");
                         int selectedIndicesFromStorageSize = static_cast<int>(_selectedIndicesFromStorage.size());
@@ -795,49 +747,28 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                         int dimofDatasetExp = 1;
                         std::vector<QString> dimensionNamesExp = { "Expression" };
                         QString datasetIdExp = _tsneDatasetExpressionColors->getId();
-                        //stopCodeTimer("Part7.1");
-                        //startCodeTimer("Part7.2");
 
                         // Define result containers outside the lambda functions to ensure they are accessible later
-                        //std::vector<float> resultContainerForSelectedPoints(selectedIndicesFromStorageSize * pointsDatasetColumnsSize);
-                        //std::vector<float> resultContainerForSelectedEmbeddingPoints(selectedIndicesFromStorageSize * embeddingDatasetColumnsSize);
                         std::vector<float> resultContainerColorPoints(selectedIndicesFromStorageSize, -1.0f);
 
                         //first thread start
-                        //auto future1 = std::async(std::launch::async, [&]() {
-                           // });
 
                         //second thread start
-                       // auto future2 = std::async(std::launch::async, [&]() {
-                           // });
 
 
                         // Wait for all futures to complete before proceeding
-                        //future1.wait();
-                        //future2.wait();
 
 
-                        //startCodeTimer("Part7.2.1");
                         //needs to wait for future1 finish only
-                        //populatePointData(datasetIdEmb, resultContainerForSelectedPoints, selectedIndicesFromStorageSize, pointsDatasetColumnsSize, pointsDatasetallColumnNameList);
-                        //stopCodeTimer("Part7.2.1");
 
-                        //startCodeTimer("Part7.2.2");
                         //needs to wait for future2 finish only
-                        //populatePointData(datasetId, resultContainerForSelectedEmbeddingPoints, selectedIndicesFromStorageSize, embeddingDatasetColumnsSize, embeddingDatasetallColumnNameList);
-                        //stopCodeTimer("Part7.2.2");
 
-                        //startCodeTimer("Part7.2.3");
                         //needs to wait for future3 finish only
                         populatePointData(datasetIdExp, resultContainerColorPoints, selectedIndicesFromStorageSize, dimofDatasetExp, dimensionNamesExp);
                         logUpdateStage("selection expression colors prepared");
-                        //stopCodeTimer("Part7.2.3");
-
-                        //stopCodeTimer("Part7.2");
 
 
-                        //stopCodeTimer("Part7");
-                        //startCodeTimer("Part8");
+
                         if (_selectedPointsTSNEDataset.isValid())
                         {
                             auto runningAction = dynamic_cast<TriggerAction*>(_selectedPointsTSNEDataset->findChildByPath("TSNE/TsneComputationAction/Running"));
@@ -856,8 +787,6 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
 
                             }
                         }
-                        //stopCodeTimer("Part8");
-                        //startCodeTimer("Part9");
                         if (!_performGeneTableTsneAction.isChecked())
                         {
 
@@ -903,7 +832,6 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                                                                         {
                                                                             if (legendPlugin->getGuiName() == "Legend View")
                                                                             {
-                                                                                //legendPlugin->printChildren();
                                                                                 auto legendDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
                                                                                 if (legendDatasetPickerAction)
                                                                                 {
@@ -958,7 +886,6 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                                 }
 
                                 };
-                            //stopCodeTimer("Part9");
                             const int perplexity = std::min(static_cast<int>(_selectedIndicesFromStorage.size()), _tsnePerplexity.getValue());
                             if (!usePreTSNE && perplexity >= 5)
                             {
@@ -1004,11 +931,9 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                                     }
 
                                 }
-                                //stopCodeTimer("Part10");
                             }
                             else
                             {
-                                //startCodeTimer("Part11");
                                 auto umapDataset = _scatterplotEmbeddingPointsUMAPOption.getCurrentDataset();
 
                                 if (umapDataset.isValid())
@@ -1068,7 +993,6 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                                 }
 
 
-                                //stopCodeTimer("Part11");
 
 
 
@@ -1095,8 +1019,6 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                         }
                     }
 
-                    //startCodeTimer("Part12");
-                    //startCodeTimer("Part12.1");
                     QFuture<void> futureClusterCVals = QtConcurrent::run([&]() {
                         for (const auto& clusters : std::as_const(clustersValuesAll)) { // (as_const: no detaching deep copy of all clusters)
                             const auto& clusterIndices = clusters.getIndices();
@@ -1136,13 +1058,9 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                     futureClusterCVals.waitForFinished(); // Wait for the concurrent task to complete
                     futureSpeciesCVals.waitForFinished();
                     logUpdateStage("species and cell-type membership prepared");
-                    //stopCodeTimer("Part12.1");
 
 
 
-                    //startCodeTimer("Part12.2");
-                    //_currentHierarchyItemsTopForTable.clear();
-                    //_currentHierarchyItemsMiddleForTable.clear();
                     QStringList inclusionList = _topHierarchyClusterNamesFrequencyInclusionList.getSelectedOptions();
                     const auto inclusionSet = toStringSet(inclusionList);
                     _currentHierarchyItemsMiddleForTable = QStringList{};
@@ -1165,25 +1083,8 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                     }
 
 
-                    //_currentHierarchyItemsMiddleForTable = QSet<QString>{};
                     //
-                    /*for (const auto& [key, clusterIndicesMap] : _topHierarchyClusterMap)
-                    {
 
-                        for (const auto& index : _selectedIndicesFromStorage)
-                        {
-                            if (clusterIndicesMap.at(index))
-                            {
-
-                                if (inclusionList.contains(key))
-                                {
-                                    _currentHierarchyItemsMiddleForTable.insert(key);
-                                }
-                                break;
-                            }
-                        }
-                    }*/
-                    //qDebug() << "Middle Hierarchy Items: " << _currentHierarchyItemsMiddleForTable;
 
                     //
 
@@ -1484,123 +1385,19 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                     }
 
                     logUpdateStage("selected versus rest statistics ready");
-                    //stopCodeTimer("Part12.2");
 
                     auto clusterColorDatasetId = _tsneDatasetClusterColors->getId();
                     auto speciesColorDatasetId = _tsneDatasetSpeciesColors->getId();
-                    //startCodeTimer("Part12.3");
                     populateClusterData(speciesColorDatasetId, selectedSpeciesMap);
-                    //stopCodeTimer("Part12.3");
-                    //startCodeTimer("Part12.4");
                     populateClusterData(clusterColorDatasetId, selectedClustersMap);
-                    //stopCodeTimer("Part12.4");
-                    //stopCodeTimer("Part12");
                     updateClusterInfoStatusBar();
-                    /*
-                    QLayoutItem* layoutItem;
-                    while ((layoutItem = _selectedCellClusterInfoStatusBar->takeAt(0)) != nullptr) {
-                        delete layoutItem->widget();
-                        delete layoutItem;
-                    }
-                    if (_tsneDatasetClusterColors.isValid())
-                    {
 
-                        auto clusterValues = _tsneDatasetClusterColors->getClusters();
-                        if (!clusterValues.empty())
-                        {
-                            //startCodeTimer("Part13");
-
-                            //QLayoutItem* layoutItem;
-                            //while ((layoutItem = _selectedCellClusterInfoStatusBar->takeAt(0)) != nullptr) {
-                            //    delete layoutItem->widget();
-                            //    delete layoutItem;
-                            //}
-
-                            // Create a description label
-                            auto descriptionLabel = new QLabel("Selected Cell Counts per " + clusterDatasetName + " :");
-                            // Optionally, set a stylesheet for the description label for styling
-                            descriptionLabel->setStyleSheet("QLabel { font-weight: bold; padding: 2px; }");
-                            // Add the description label to the layout
-                            _selectedCellClusterInfoStatusBar->addWidget(descriptionLabel);
-
-
-                            std::vector<ClusterOrderContainer> orderedClustersSet;
-
-                            for (const auto& cluster : clusterValues) {
-                                ClusterOrderContainer temp{
-                                    cluster.getIndices().size(),
-                                    cluster.getColor(),
-                                    cluster.getName()
-                                };
-                                orderedClustersSet.push_back(std::move(temp));
-                            }
-
-                            const auto& currentText = _clusterCountSortingType.getCurrentText();
-                            if (currentText == "Name") {
-                                std::sort(orderedClustersSet.begin(), orderedClustersSet.end(), sortByName);
-                            }
-                            else if (currentText == "Hierarchy View" && !_customOrderClustersFromHierarchy.empty()) {
-                                if (_customOrderClustersFromHierarchyMap.empty()) {
-                                    _customOrderClustersFromHierarchyMap = prepareCustomSortMap(_customOrderClustersFromHierarchy);
-                                }
-                                std::sort(orderedClustersSet.begin(), orderedClustersSet.end(), [&](const ClusterOrderContainer& a, const ClusterOrderContainer& b) {
-                                    return sortByCustomList(a, b, _customOrderClustersFromHierarchyMap);
-                                    });
-                            }
-                            else {
-                                std::sort(orderedClustersSet.begin(), orderedClustersSet.end(), sortByCount);
-                                if (currentText != "Count") {
-                                    _clusterCountSortingType.setCurrentText("Count");
-                                }
-                            }
-
-                            for (const auto& clustersFromSet : orderedClustersSet)
-                            {
-                                auto clusterLabel = new QLabel(QString("%1: %2").arg(clustersFromSet.name).arg(clustersFromSet.count));
-                                QColor textColor = clustersFromSet.color.lightness() > 127 ? Qt::black : Qt::white;
-                                clusterLabel->setStyleSheet(QString("QLabel { color: %1; background-color: %2; padding: 2px; border: 0.5px solid %3; }")
-                                    .arg(textColor.name()).arg(clustersFromSet.color.name(QColor::HexArgb)).arg(textColor.name()));
-                                _selectedCellClusterInfoStatusBar->addWidget(clusterLabel);
-                            }
-
-
-
-
-
-                            //for (auto cluster : clusterValues) {
-                            //    auto clusterName = cluster.getName();
-                            //    auto clusterIndicesSize = cluster.getIndices().size();
-                            //    auto clusterColor = cluster.getColor(); // Assuming getColor() returns a QColor
-
-                            //    // Calculate luminance
-                            //    qreal luminance = 0.299 * clusterColor.redF() + 0.587 * clusterColor.greenF() + 0.114 * clusterColor.blueF();
-
-                            //    // Choose text color based on luminance
-                            //    QString textColor = (luminance > 0.5) ? "black" : "white";
-
-                            //    // Convert QColor to hex string for stylesheet
-                            //    QString backgroundColor = clusterColor.name(QColor::HexArgb);
-
-                            //    auto clusterLabel = new QLabel(QString("%1: %2").arg(clusterName).arg(clusterIndicesSize));
-                            //    // Add text color and background color to clusterLabel with padding and border for better styling
-                            //    clusterLabel->setStyleSheet(QString("QLabel { color: %1; background-color: %2; padding: 2px; border: 0.5px solid %3; }")
-                            //        .arg(textColor).arg(backgroundColor).arg(textColor));
-                            //    _selectedCellClusterInfoStatusBar->addWidget(clusterLabel);
-                            //}
-
-
-                        }
-
-                    }
-                    */
                     //the next line should only execute if all above are finished
 
 
-                    //startCodeTimer("Part14");
                     qDebug() << "[Update] expression statistics finished:" << updateTimer.elapsed() << "ms";
                     findTopNGenesPerCluster();
                     qDebug() << "[Update] top genes and gene table model finished:" << updateTimer.elapsed() << "ms";
-                    //stopCodeTimer("Part14");
 
 
 
@@ -1627,11 +1424,9 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
             // Publishing a new model already clears the table selection. The
             // interactive deselection action also writes linked point selections.
             _removeRowSelection.setEnabled(false);
-            //enableDisableButtonsAutomatically();
 
         }
         return true;
-        //_startComputationTriggerAction.setDisabled(false);
     }
     catch (const std::exception& e) {
         qDebug() << "An exception occurred in coputation: " << e.what();
@@ -1658,13 +1453,8 @@ void SettingsAction::updateClusterInfoStatusBar()
         auto clusterValues = _tsneDatasetClusterColors->getClusters();
         if (!clusterValues.empty())
         {
-            //startCodeTimer("Part13");
 
-            /*QLayoutItem* layoutItem;
-            while ((layoutItem = _selectedCellClusterInfoStatusBar->takeAt(0)) != nullptr) {
-                delete layoutItem->widget();
-                delete layoutItem;
-            }*/
+
 
             // Create a description label
             auto descriptionLabel = new QLabel("Cell counts per " + clusterDatasetName + ", sorted by " + _clusterCountSortingType.getCurrentText() + ":");
@@ -1894,29 +1684,7 @@ void SettingsAction::updateClusterInfoStatusBar()
                 }
             }
 
-            /*
 
-            for (auto cluster : clusterValues) {
-                auto clusterName = cluster.getName();
-                auto clusterIndicesSize = cluster.getIndices().size();
-                auto clusterColor = cluster.getColor(); // Assuming getColor() returns a QColor
-
-                // Calculate luminance
-                qreal luminance = 0.299 * clusterColor.redF() + 0.587 * clusterColor.greenF() + 0.114 * clusterColor.blueF();
-
-                // Choose text color based on luminance
-                QString textColor = (luminance > 0.5) ? "black" : "white";
-
-                // Convert QColor to hex string for stylesheet
-                QString backgroundColor = clusterColor.name(QColor::HexArgb);
-
-                auto clusterLabel = new QLabel(QString("%1: %2").arg(clusterName).arg(clusterIndicesSize));
-                // Add text color and background color to clusterLabel with padding and border for better styling
-                clusterLabel->setStyleSheet(QString("QLabel { color: %1; background-color: %2; padding: 2px; border: 0.5px solid %3; }")
-                    .arg(textColor).arg(backgroundColor).arg(textColor));
-                _selectedCellClusterInfoStatusBar->addWidget(clusterLabel);
-            }
-            */
 
         }
 
@@ -1930,7 +1698,6 @@ void SettingsAction::setModifiedTriggeredData(QVariant geneListTable)
     if (!geneListTable.isNull())
     {
         ////startCodeTimer("Part15");
-        //_filteredGeneNamesVariant.setVariant(geneListTable);
         _listModel.setVariant(geneListTable);
         ////stopCodeTimer("Part15");
 
@@ -2109,9 +1876,6 @@ void SettingsAction::precomputeTreesFromHierarchy()
                         const int selectedCellCount = static_cast<int>(commonPointsIndices.size());
 
                         // Same abundance definition as the main table (see updateButtonTriggered):
-                        //  top    = species cells inside the included top clusters
-                        //  middle = species cells inside the included top clusters that contain this cluster's cells
-                        //  numerator = this cluster's species cells inside the included top clusters
                         int topHierarchyCountValue = 0;
                         int middleHierarchyCountValue = 0;
                         int abundanceNumerator = 0;
@@ -2270,9 +2034,6 @@ void SettingsAction::precomputeTreesFromHierarchy()
     auto end = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
     qDebug() << "Time taken for precomputeTreesFromHierarchy : " + QString::number(duration / 1000.0) + " s";
-    //_popupMessageInit.hide();
-    //_popupMessageTreeCreationCompletion->show();
-    //QApplication::processEvents();
 }
 
 
@@ -2422,18 +2183,7 @@ void SettingsAction::computeFrequencyMapForHierarchyItemsChange(QString hierarch
         inclusionList = _topHierarchyClusterNamesFrequencyInclusionList.getSelectedOptions();
         clusterDataset = mv::data().getDataset<Clusters>(_topClusterNamesDataset.getCurrentDataset().getDatasetId());
     }
-    /*
-    else if (hierarchyType == "middle" && _middleClusterNamesDataset.getCurrentDataset().isValid())
-    {
-        inclusionList = _middleHierarchyClusterNamesFrequencyInclusionList.getSelectedOptions();
-        clusterDataset = mv::data().getDataset<Clusters>(_middleClusterNamesDataset.getCurrentDataset().getDatasetId());
-    }
-    else if (hierarchyType == "bottom" && _bottomClusterNamesDataset.getCurrentDataset().isValid())
-    {
-        inclusionList = _bottomHierarchyClusterNamesFrequencyInclusionList.getSelectedOptions();
-        clusterDataset = mv::data().getDataset<Clusters>(_bottomClusterNamesDataset.getCurrentDataset().getDatasetId());
-    }
-    */
+
     const auto inclusionSet = toStringSet(inclusionList);
     if (clusterDataset.isValid())
     {
@@ -2896,7 +2646,6 @@ QJsonObject SettingsAction::numericTraitData(QString traitName)
         for (auto phytvwPlugin : mv::plugins().getPluginsByFactory(phytv))
         {
             // Display names can change when a project is restored or a view is
-            // renamed. Use the linked reference tree to identify the view.
             auto referencePicker = phytvwPlugin->findChildByPath<DatasetPickerAction>("XSCPhyTVuPlugin Chart/Chart Options/Reference tree");
             if (referencePicker && referencePicker->getCurrentDataset().isValid() &&
                 _referenceTreeDataset.getCurrentDataset().isValid() &&
@@ -3166,7 +2915,6 @@ void SettingsAction::computeTraitCorrelation()
     }
 
     // Reading expression data is the slow part. When pairs are missing it runs in the BACKGROUND, so the interface stays
-    // responsive; the computation continues in onTraitJobsFinished() with everything cached. Only the listed genes are read.
     {
         std::vector<TraitEntryJob> missingJobs;
         const auto focus = std::find(allGeneNames.begin(), allGeneNames.begin() + usableGenes, selectedGeneName);
@@ -3854,7 +3602,6 @@ void SettingsAction::findTopNGenesPerCluster() {
         return;
     }
 
-    // startCodeTimer("findTopNGenesPerCluster");
 
     enum class SelectionOption {
         AbsoluteTopN,
@@ -4009,7 +3756,6 @@ void SettingsAction::findTopNGenesPerCluster() {
                     if (stopAction)
                     {
                         stopAction->trigger();
-                        //std::this_thread::sleep_for(std::chrono::seconds(5));
                     }
                 }
 
@@ -4050,7 +3796,6 @@ void SettingsAction::findTopNGenesPerCluster() {
                                             {
                                                 if (legendPlugin->getGuiName() == "Legend View")
                                                 {
-                                                    //legendPlugin->printChildren();
                                                     auto legendDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
                                                     if (legendDatasetPickerAction)
                                                     {
@@ -4089,7 +3834,6 @@ void SettingsAction::findTopNGenesPerCluster() {
 
 
         {
-            //startCodeTimer("Part10");
             analysisPlugin = mv::plugins().requestPlugin<AnalysisPlugin>("tSNE Analysis", { _geneSimilarityPoints });
             if (!analysisPlugin) {
                 qDebug() << "Could not find create TSNE Analysis";
@@ -4102,14 +3846,12 @@ void SettingsAction::findTopNGenesPerCluster() {
             trackTemporaryDataset(_selectedPointsTSNEDatasetForGeneTable->getId(), groupID2);
             if (_selectedPointsTSNEDatasetForGeneTable.isValid())
             {
-                //_selectedPointsTSNEDatasetForGeneTable->printChildren();
                 bool skip = false;
                 int perplexity = std::min(static_cast<int>(_geneOrder.size()), _tsnePerplexity.getValue());
                 if (perplexity < 5)
                 {
                     qDebug() << "Perplexity is less than 5";
                     skip = true;
-                    //_startComputationTriggerAction.setDisabled(false);
                 }
                 if (!skip)
                 {
@@ -4121,7 +3863,6 @@ void SettingsAction::findTopNGenesPerCluster() {
                     auto perplexityAction = dynamic_cast<IntegralAction*>(_selectedPointsTSNEDatasetForGeneTable->findChildByPath("TSNE/Perplexity"));
                     if (perplexityAction)
                     {
-                        //qDebug() << "Perplexity: Found";
                         perplexityAction->setValue(perplexity);
                     }
                     else
@@ -4136,7 +3877,6 @@ void SettingsAction::findTopNGenesPerCluster() {
                         auto knnAction = dynamic_cast<OptionAction*>(_selectedPointsTSNEDatasetForGeneTable->findChildByPath("TSNE/kNN Algorithm"));
                         if (knnAction)
                         {
-                            //qDebug() << "Knn: Found";
                             try {
                                 knnAction->setCurrentText(knnAlgorithmValue);
                             }
@@ -4154,7 +3894,6 @@ void SettingsAction::findTopNGenesPerCluster() {
                         auto distanceAction = dynamic_cast<OptionAction*>(_selectedPointsTSNEDatasetForGeneTable->findChildByPath("TSNE/Distance metric"));
                         if (distanceAction)
                         {
-                            //qDebug() << "Distance: Found";
                             try {
                                 distanceAction->setCurrentText(distanceMetricValue);
                             }
@@ -4179,7 +3918,6 @@ void SettingsAction::findTopNGenesPerCluster() {
                     }
                 }
             }
-            //stopCodeTimer("Part10");
         }
 
         std::vector<int> selectedIndices;

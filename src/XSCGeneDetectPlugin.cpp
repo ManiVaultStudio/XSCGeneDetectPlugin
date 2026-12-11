@@ -12,22 +12,21 @@
 #include <event/Event.h>
 #include <XSCTreeData/XSCTreeData.h>
 #include <DatasetsMimeData.h>
-#include <QHeaderView> 
+#include <QHeaderView>
 #include <QDebug>
 #include <QMimeData>
 #include <QShortcut>
 #include <QSplitter>
 #include <QRandomGenerator>
 #include <QColor>
-#include <QJsonArray> 
+#include <QJsonArray>
 #include <unordered_set>
 #include <deque>
 #include <cmath>
 #include <algorithm>
 #include<actions/ColorMap1DAction.h>
 #include <QImage>
-//#include<QTooltip>
-#include <QRegularExpression> 
+#include <QRegularExpression>
 #include <QStyledItemDelegate>
 #include <QScrollBar>
 #include <QSortFilterProxyModel>
@@ -285,7 +284,6 @@ std::map<QString, SpeciesDetailsStats> convertToStatisticsMap(const QString& for
 
     QStringList speciesStatsList = formattedStatistics.split(";", Qt::SkipEmptyParts); // Qt 5.14 and later
 
-    // qDebug() << speciesStatsList;
     QRegularExpression regex(R"(Species: (.*), Rank: (\d+), AbundanceTop: (\d+),  AbundanceMiddle: (\d+),  CountAbundanceNumerator: (\d+), MeanSelected: (-?[\d.]+), CountSelected: (\d+), MeanNotSelected: (-?[\d.]+), CountNotSelected: (\d+))");
 
     for (const QString& speciesStats : speciesStatsList) {
@@ -565,7 +563,6 @@ static QString geneTableCellTooltip(SettingsAction& settings, const QModelIndex&
         return html + "<p>Differential = mean expression in the selected cells minus the mean in the other cells of the species.</p>";
     }
 
-    // column == kMeanExpressionColumn
     const SpeciesLine* highest = nullptr;
     for (const SpeciesLine& line : lines) {
         if (!highest || line.meanSelected > highest->meanSelected)
@@ -839,7 +836,6 @@ void XSCGeneDetectPlugin::init()
                                             {
                                                 if (legendPlugin->getGuiName() == "Legend View")
                                                 {
-                                                    //legendPlugin->printChildren();
                                                     auto legendDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
                                                     if (legendDatasetPickerAction)
                                                     {
@@ -900,7 +896,6 @@ void XSCGeneDetectPlugin::init()
 
 
             _settingsAction.getRemoveRowSelection().setDisabled(true);
-            //_settingsAction.enableDisableButtonsAutomatically();
             _settingsAction.getStatusColorAction().setString(statusString);
             selectedCellStatisticsStatusBarRemove();
             selectedCellCountStatusBarAdd();
@@ -941,7 +936,6 @@ void XSCGeneDetectPlugin::init()
                         {
                             qDebug() << "XSCGeneDetectPlugin:Clearing Species Explorer selection at line 511";
                             _settingsAction.getSpeciesExplorerInMap().setSelectedOptions(autoSpecies);
-                            //_settingsAction.getRevertRowSelectionChangesToInitial().setDisabled(true);
                             geneExplorer();
                         }
 
@@ -950,7 +944,6 @@ void XSCGeneDetectPlugin::init()
                 }
 
             }
-            //_settingsAction.getRevertRowSelectionChangesToInitial().setDisabled(true);
             _settingsAction.clearTableSelection(_settingsAction.getSelectionDetailsTable());
             _settingsAction.getClearRightClickedCluster().trigger();
 
@@ -977,19 +970,10 @@ void XSCGeneDetectPlugin::init()
 
     const auto updateTableModel = [this]() -> void
         {
-            //_settingsAction.setErrorOutFlag(false);
             modifyListData();
-            //if (_settingsAction.getErroredOutFlag())
-            //{
-                //_settingsAction.getStatusColorAction().setString("E");
 
-            //}
-            //else
-            //{
             _settingsAction.getRemoveRowSelection().trigger();
             _settingsAction.setPauseStatusUpdates(false);
-            //_settingsAction.getStatusColorAction().setString("C");
-        //}
 
             updatePhylogeneticTree();
 
@@ -1063,7 +1047,6 @@ void XSCGeneDetectPlugin::init()
                                     {
                                         if (legendPlugin->getGuiName() == "Legend View")
                                         {
-                                            //legendPlugin->printChildren();
                                             auto legendDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
                                             if (legendDatasetPickerAction)
                                             {
@@ -1256,7 +1239,6 @@ void XSCGeneDetectPlugin::init()
     extraOptionsGroup->addAction(&_settingsAction.getOptionSelectionAction());
     extraOptionsGroup->addAction(&_settingsAction.getFilteredGeneNames());
     extraOptionsGroup->addAction(&_settingsAction.getCreateRowMultiSelectTree());
-    //extraOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneAction());
     extraOptionsGroup->addAction(&_settingsAction.getGeneNamesConnection());
     extraOptionsGroup->addAction(&_settingsAction.getHiddenShowncolumns());
     auto datasetAndLinkerOptionsGroup = new VerticalGroupAction(this, "Dataset and Linker Options");
@@ -1280,20 +1262,7 @@ void XSCGeneDetectPlugin::init()
 
     auto tsneOptionsGroup = new VerticalGroupAction(this, "Options");
     tsneOptionsGroup->setIcon(mv::util::StyledIcon("tools"));
-    //tsneOptionsGroup->addAction(&_settingsAction.getUsePreComputedTSNE());
-    //tsneOptionsGroup->addAction(&_settingsAction.getTsnePerplexity());
-    //tsneOptionsGroup->addAction(&_settingsAction.getClusterCountSortingType());
-    //tsneOptionsGroup->addAction(&_settingsAction.getScatterplotReembedColorOption());
     tsneOptionsGroup->addAction(&_settingsAction.getApplyLogTransformation());
-    //tsneOptionsGroup->addAction(&_settingsAction.getTopHierarchyClusterNamesFrequencyInclusionList());
-    //tsneOptionsGroup->addAction(&_settingsAction.getMiddleHierarchyClusterNamesFrequencyInclusionList());
-    //tsneOptionsGroup->addAction(&_settingsAction.getBottomHierarchyClusterNamesFrequencyInclusionList());
-    //tsneOptionsGroup->addAction(&_settingsAction.getComputeTreesToDisplayFromHierarchy());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneAction());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsnePerplexity());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneKnn());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneDistance());
-    //tsneOptionsGroup->addAction(&_settingsAction.getPerformGeneTableTsneTrigger());
 
 
     auto mainOptionsGroupLayout = new QVBoxLayout();
@@ -1341,16 +1310,10 @@ void XSCGeneDetectPlugin::init()
     startsANDSearchLayout->addWidget(searchBoxWidget);
     mainOptionsLayout->addLayout(startsANDSearchLayout);
     mainOptionsLayout->addLayout(mainOptionsGroupLayout);
-    //mainOptionsLayout->addWidget(statusBarWiddget);
-    //mainOptionsLayout->addLayout(mainOptionsGroupLayout);
-    //mainOptionsLayout->addWidget(searchBoxWidget);
 
 
 
     auto linkerandtsneLayout = new QVBoxLayout();
-    //auto linkerWidget = datasetAndLinkerOptionsGroup->createCollapsedWidget(&getWidget());
-    //linkerWidget->setMaximumHeight(22);
-    //linkerandtsneLayout->addWidget(linkerWidget);
     auto tsneWidget = tsneOptionsGroup->createCollapsedWidget(&getWidget());
     tsneWidget->setMaximumHeight(22);
     linkerandtsneLayout->addWidget(tsneWidget);
@@ -1425,9 +1388,6 @@ void XSCGeneDetectPlugin::init()
 
     mainOptionsLayout->addLayout(downloadLayout);
 
-    //mainOptionsLayout->addWidget(tsneOptionsGroup->createCollapsedWidget(&getWidget()), 3);
-    //mainOptionsLayout->addWidget(datasetAndLinkerOptionsGroup->createCollapsedWidget(&getWidget()), 2);
-    //mainOptionsLayout->addWidget(extraOptionsGroup->createCollapsedWidget(&getWidget()), 1);
 
     auto fullSettingsLayout = new QVBoxLayout();
     fullSettingsLayout->addLayout(mainOptionsLayout);
@@ -1492,7 +1452,6 @@ bool XSCGeneDetectPlugin::showGeneInSpeciesEmbedding(const QString& gene, const 
         _embeddingCoordinatesId != umapDataset.getDatasetId() ||
         _embeddingCoordinates->size() != static_cast<std::size_t>(embeddingSource->getNumPoints()) * embeddingSource->getNumDimensions()) {
         // Explorer buttons use exactly the same asynchronous path as table
-        // clicks. Never fall back to source/geometry I/O on the GUI thread.
         if (_geneClickJob && !_geneClickWatcher.isRunning()) _geneClickJob->cancelled = true;
         if (selectGeneInGeneTable(gene)) {
             onGeneRowChanged(_settingsAction.getGeneTableView()->currentIndex());
@@ -1641,7 +1600,6 @@ bool XSCGeneDetectPlugin::showGeneInSpeciesEmbedding(const QString& gene, const 
             if (scatterplotViewFactory) {
                 for (auto plugin : mv::plugins().getPluginsByFactory(scatterplotViewFactory)) {
                     if (plugin->getGuiName() == "Scatterplot Embedding View") {
-                        //plugin->printChildren();
                         pointDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(plugin->findChildByPath("Settings/Datasets/Position"));
                         if (pointDatasetPickerAction) {
 
@@ -1674,7 +1632,6 @@ bool XSCGeneDetectPlugin::showGeneInSpeciesEmbedding(const QString& gene, const 
                                     {
                                         if (legendPlugin->getGuiName() == "Legend View")
                                         {
-                                            //legendPlugin->printChildren();
                                             auto legendDatasetPickerAction = dynamic_cast<DatasetPickerAction*>(legendPlugin->findChildByPath("ChartLegendViewPlugin Chart/Color Options/Cluster dataset"));
                                             if (legendDatasetPickerAction)
                                             {
@@ -5565,7 +5522,6 @@ void XSCGeneDetectPlugin::applyGeneRowChanged(const QModelIndex& current, bool e
     _settingsAction.getSelectedGeneAction().setString(gene);
     _settingsAction.getRemoveRowSelection().setEnabled(true);
     }
-    //_settingsAction.enableDisableButtonsAutomatically();
 
 
     // ---- 1. Read the species names and the statistics of the clicked gene from its row ----
@@ -6265,7 +6221,6 @@ void XSCGeneDetectPlugin::selectedCellStatisticsStatusBarAdd(std::map<QString, S
             });
 
         // Apply the explorer selection exactly once, now that the new table is in place (it used to be re-applied
-        // for every species row, and every call re-ran the table recolor and the trait correlation).
         _settingsAction.setSpeciesExplorerSelection(explorerSelection);
     }
 
@@ -6312,7 +6267,6 @@ void XSCGeneDetectPlugin::updatePhylogeneticTree()
             }
             else {
                 // Handle the case where the "Statistics" column is not found
-                //std::cerr << "Statistics column not found in the model." << std::endl;
             }
 
         }
@@ -6348,7 +6302,6 @@ void XSCGeneDetectPlugin::updateSpeciesData(QJsonObject& node, const std::map<QS
             QString clusterNames = "N/A";
             if (_settingsAction.getTsneDatasetClusterColors().isValid())
             {
-                //auto clusterDataset = mv::data().getDataset<Clusters>(_tsneDatasetClusterColors.getDatasetId());
 
                 auto clusterValues = _settingsAction.getTsneDatasetClusterColors()->getClusters();
 
@@ -6442,7 +6395,6 @@ void XSCGeneDetectPlugin::updateTreeData(QJsonObject& node, const std::map<QStri
             QString clusterNames = "N/A";
             if (_settingsAction.getTsneDatasetClusterColors().isValid())
             {
-                //auto clusterDataset = mv::data().getDataset<Clusters>(_tsneDatasetClusterColors.getDatasetId());
 
                 auto clusterValues = _settingsAction.getTsneDatasetClusterColors()->getClusters();
 
@@ -6597,8 +6549,6 @@ void XSCGeneDetectPlugin::fromVariantMap(const QVariantMap& variantMap)
 
     mv::util::variantMapMustContain(variantMap, "CSCGDV:XSC Gene Detect Plugin Settings");
     _settingsAction.fromVariantMap(variantMap["CSCGDV:XSC Gene Detect Plugin Settings"].toMap());
-    // modifyTableData();
-    // _settingsAction.getStartComputationTriggerAction().trigger();
 
 }
 
@@ -6632,21 +6582,6 @@ mv::gui::PluginTriggerActions XSCGeneDetectPluginFactory::getPluginTriggerAction
 {
     XSC_TRACE("XSCGeneDetectPluginFactory::getPluginTriggerActions");
     PluginTriggerActions pluginTriggerActions;
-    /*
-    const auto getPluginInstance = [this]() -> XSCGeneDetectPlugin* {
-        return dynamic_cast<XSCGeneDetectPlugin*>(plugins().requestViewPlugin(getKind()));
-    };
 
-    const auto numberOfDatasets = datasets.count();
-
-    if (numberOfDatasets >= 1 && PluginFactory::areAllDatasetsOfTheSameType(datasets, PointType)) {
-        auto pluginTriggerAction = new PluginTriggerAction(const_cast<XSCGeneDetectPluginFactory*>(this), this, "XSCGeneDetect View", "View gene data", getIcon(), [this, getPluginInstance, datasets](PluginTriggerAction& pluginTriggerAction) -> void {
-            for (auto dataset : datasets)
-                getPluginInstance();
-        });
-
-        pluginTriggerActions << pluginTriggerAction;
-    }
-    */
     return pluginTriggerActions;
 }

@@ -26,7 +26,7 @@
 #include <mutex>
 #include <QThreadPool>
 #include <functional>
-#include <algorithm>    
+#include <algorithm>
 #include <QDebug>
 #include <QLabel>
 #include <QComboBox>
@@ -142,7 +142,6 @@ private slots:
 
         this->clearFocus(); // Always clear focus when the defocus button is clicked
         // Optionally, clear the text here if needed
-        //this->clear();
         _action->setVisible(false); // Hide the defocus icon
         emit textboxDeselectedNotTypingAnymore(); // Emit the deselection signal
     }
@@ -592,7 +591,6 @@ public: // Action getters
     QSet<QString>& getUniqueReturnGeneList() { return _uniqueReturnGeneList; }
     std::vector<QString>& getTotalGeneList() { return _totalGeneList; }
     mv::Dataset<Points>& getGeneSimilarityPoints() { return _geneSimilarityPoints; }
-    //std::vector<QString>& getGeneSimilarityClusters() { return _geneSimilarityClusters; }
     mv::Dataset<Clusters>& getGeneSimilarityClusterColoring() { return _geneSimilarityClusterColoring; }
     std::vector<QString>& getGeneOrder() { return _geneOrder; }
     bool& getPauseStatusUpdates() { return _pauseStatusUpdates; }
@@ -818,7 +816,6 @@ protected:
     QStringList _updateTemporaryDatasetIds;  /** exact dataset ids replaced by each update */
     QStringList _sessionTemporaryDatasetIds; /** exact reusable datasets cleared when this project is opened */
     bool _temporaryDatasetQueueWasSerialized = false;
-    //std::vector<QString>        _geneSimilarityClusters;
     mv::Dataset<Clusters>           _geneSimilarityClusterColoring;
     std::unordered_map<QString, float> _geneTraitValuesComputed;   /** gene -> Pearson r */
     std::unordered_map<QString, float> _geneTraitPValues;          /** gene -> two-sided p-value */
@@ -848,7 +845,6 @@ protected:
     QMessageBox* _popupMessageInit = nullptr;
     QMessageBox* _popupMessageTreeCreationCompletion = nullptr;
     mv::gui::FlowLayout* _selectedCellClusterInfoStatusBar = nullptr;
-    //mv::gui::FlowLayout     _clustersLayout;
     QStringList _initColumnNames;
     ToggleAction                  _usePreComputedTSNE;
     QLabel* _currentCellSelectionClusterInfoLabel = nullptr;
@@ -891,7 +887,6 @@ protected:
     std::unordered_map<QString, std::vector<QString>> _clusterPositionMap;
     std::unordered_map<QString, std::unordered_map<QString, std::unordered_map<QString, QString>>>  _precomputedTreesFromTheHierarchy;
     ToggleAction _mapForHierarchyItemsChangeMethodStopForProjectLoadBlocker;
-    //std::vector<QString> _speciesOrder;
     StringAction              _rightClickedCluster;
     TriggerAction              _clearRightClickedCluster;
     TriggerAction              _refreshTraitAnalysis;

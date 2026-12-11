@@ -161,75 +161,7 @@ void SettingsAction::updateSelectedSpeciesCounts(QJsonObject& node, const std::m
         node["children"] = children; // Update the modified array back into the parent JSON object
     }
 }
-/*
-QString SettingsAction::createJsonTreeFromNewick(QString tree, std::vector<QString> leafnames, std::map <QString, Statistics> speciesMeanValues)
-{
-    XSC_TRACE("SettingsAction::createJsonTreeFromNewick");
-    int i = 0;
-    std::string jsonString = "";
-    std::stringstream jsonStream;
-    std::string newick = tree.toStdString();
-    while (i < newick.size()) {
-        if (newick[i] == '(') {
-            jsonStream << "{\n\"children\": [";
-            i++;
-        }
-        else if (newick[i] == ',') {
-            jsonStream << ",";
-            i++;
-        }
-        else if (newick[i] == ')') {
-            jsonStream << "],\n\"id\": 1,\n\"score\": 1,\n\"branchLength\": 1.0,\n\"width\": 1\n}";
-            i++;
-        }
-        else if (newick[i] == ';') {
-            break;
-        }
-        else {
-            if (isdigit(newick[i])) {
-                int skip = 1;
-                std::string num = "";
-                for (int j = i; j < newick.size(); j++) {
-                    if (isdigit(newick[j])) {
-                        continue;
-                    }
-                    else {
-                        num = newick.substr(i, j - i);
 
-                        skip = j - i;
-                        break;
-                    }
-                }
-                std::string species = leafnames[(std::stoi(num) - 1)].toStdString();
-                //std::string meanValue = std::to_string(speciesMeanValues[QString::fromStdString(species)]);
-                auto it = speciesMeanValues.find(QString::fromStdString(species));
-                std::string meanValue;
-                if (it != speciesMeanValues.end()) {
-                    // Key found, use the corresponding value
-                    meanValue = std::to_string(it->second.meanSelected);
-                }
-                else {
-                    // Key not found, assign -1
-                    meanValue = "-1";
-                }
-
-                jsonStream << "{\n\"color\": \"#000000\",\n\"hastrait\": true,\n\"iscollapsed\": false,\n\"branchLength\": 1.0,\n\"cellCounts\": " << 0 << ",\n\"mean\": "<< meanValue <<", \n\"name\": \"" << species << "\"\n}";
-                i += skip;
-            }
-        }
-    }
-
-    jsonString = jsonStream.str();
-
-    nlohmann::json json = nlohmann::json::parse(jsonString);
-    std::string jsonStr = json.dump(4);
-    //qDebug()<< "XSCClusterRankPlugin::createJsonTree: jsonStr: " << QString::fromStdString(jsonStr);
-    QString formattedTree = QString::fromStdString(jsonStr);
-
-
-    return  formattedTree;
-}
-*/
 /*
 std::string SettingsAction::mergeToNewick(int* merge, int numOfLeaves) {
     XSC_TRACE("SettingsAction::mergeToNewick");

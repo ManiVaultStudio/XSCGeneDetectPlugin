@@ -1168,7 +1168,6 @@ inline GroupAggregates aggregateDisjointRows(Points* points, const Rows& rows, c
     const bool denseStorage = PointStreamingDetail::withDensePointData(points,
         [](const void*, std::uint32_t, std::uint32_t, std::uint64_t) {});
     // Sparse API reads repeatedly decompress/stage the same row-major tile
-    // for each gene run. Physical tiles must use the single-pass path below.
     const auto tiledStorage = points->isFull() ? PointStreamingDetail::tiledStorage(points) : nullptr;
     const bool physicalTiles = static_cast<bool>(tiledStorage);
     if (groupedReadPath(sparseColumns, denseStorage, physicalTiles, includeDetection) == GroupedReadPath::SparseRanges)
@@ -1216,7 +1215,6 @@ inline GroupAggregates aggregateDisjointRows(Points* points, const Rows& rows, c
             std::mutex progressMutex;
             std::size_t completed = 0;
             // A contiguous cache read pays off when the request touches most
-            // stripes. Sparse requests retain their per-stripe reads.
             const auto stripeWidth = ColumnTileCache::stripeWidth;
             const auto stripeCount = (storage->columns() + stripeWidth - 1) / stripeWidth;
             std::size_t requestedStripes = 0;
