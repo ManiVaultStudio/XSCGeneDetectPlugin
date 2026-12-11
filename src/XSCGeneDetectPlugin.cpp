@@ -719,7 +719,6 @@ void XSCGeneDetectPlugin::init()
     shortcuts.add({ QKeySequence(Qt::MouseButton::LeftButton), "N Type", "Type of differential expression calculation" });
     shortcuts.add({ QKeySequence(Qt::MouseButton::LeftButton), "DeSelect", "Remove current gene selection scatterplot to view whole dataset scatterplot" });
     shortcuts.add({ QKeySequence(Qt::MouseButton::LeftButton), "Search", "Search all genes in the dataset" });
-    //getLearningCenterAction().setPluginTitle("Gene Identification View");
 
 
 

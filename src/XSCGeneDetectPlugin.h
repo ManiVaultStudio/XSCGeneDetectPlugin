@@ -105,7 +105,6 @@ public:
      * Invoked when a data event occurs
      * @param dataEvent Data event which occurred
      */
-     //void onDataEvent(mv::DatasetEvent* dataEvent);
 
     SettingsAction& getSettingsAction() { return _settingsAction; }
 

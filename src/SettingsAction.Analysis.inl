@@ -619,8 +619,6 @@ bool SettingsAction::updateButtonTriggeredCore(const OperationProgress::State& o
                     logUpdateStage("temporary datasets prepared");
                     if (_selectedPointsDataset.isValid() && _selectedPointsEmbeddingDataset.isValid() && _tsneDatasetSpeciesColors.isValid() && _tsneDatasetClusterColors.isValid() && _geneSimilarityPoints.isValid() && _geneSimilarityClusterColoring.isValid())
                     {
-                        //events().notifyDatasetDataChanged(_tsneDatasetSpeciesColors);
-                        //events().notifyDatasetDataChanged(_tsneDatasetClusterColors);
                         _geneSimilarityClusterColoring->getClusters() = QVector<Cluster>();
                         events().notifyDatasetDataChanged(_geneSimilarityClusterColoring);
                         logUpdateStage("gene similarity views cleared");
