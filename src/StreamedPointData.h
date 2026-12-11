@@ -57,22 +57,34 @@
 class Points;
 using PointDataAccessVisitor = std::function<void(const PointDataAccessView&)>;
 
+template<typename Value>
+inline float decodeValueAt(const PointDataAccessView& view, const char* bytes)
+{
+    if (view.elementSizeBytes != sizeof(Value))
+        throw std::runtime_error("PointStreaming: point-data view has an inconsistent element size");
+    Value value;
+    std::memcpy(&value, bytes, sizeof(value));
+    return static_cast<float>(value);
+}
+
 /** Value at (row, column) of a view delivered by the point-data API. Row and column are relative to the view. */
 inline float valueAt(const PointDataAccessView& view, const std::uint64_t row, const std::uint64_t column)
 {
+    if (row >= view.rows || column >= view.columns || !view.data)
+        throw std::out_of_range("PointStreaming: point-data view coordinate is out of bounds");
     const auto* bytes = view.rowData(row) + column * view.elementSizeBytes;
 
     switch (view.elementTypeIndex)
     {
-        case 0: return *reinterpret_cast<const float*>(bytes);
-        case 1: return static_cast<float>(*reinterpret_cast<const biovault::bfloat16_t*>(bytes));
-        case 2: return static_cast<float>(*reinterpret_cast<const std::int32_t*>(bytes));
-        case 3: return static_cast<float>(*reinterpret_cast<const std::uint32_t*>(bytes));
-        case 4: return static_cast<float>(*reinterpret_cast<const std::int16_t*>(bytes));
-        case 5: return static_cast<float>(*reinterpret_cast<const std::uint16_t*>(bytes));
-        case 6: return static_cast<float>(*reinterpret_cast<const std::int8_t*>(bytes));
-        case 7: return static_cast<float>(*reinterpret_cast<const std::uint8_t*>(bytes));
-        default: return 0.0f;
+        case 0: return decodeValueAt<float>(view, bytes);
+        case 1: return decodeValueAt<biovault::bfloat16_t>(view, bytes);
+        case 2: return decodeValueAt<std::int32_t>(view, bytes);
+        case 3: return decodeValueAt<std::uint32_t>(view, bytes);
+        case 4: return decodeValueAt<std::int16_t>(view, bytes);
+        case 5: return decodeValueAt<std::uint16_t>(view, bytes);
+        case 6: return decodeValueAt<std::int8_t>(view, bytes);
+        case 7: return decodeValueAt<std::uint8_t>(view, bytes);
+        default: throw std::invalid_argument("PointStreaming: unsupported point-data element type");
     }
 }
 

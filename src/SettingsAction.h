@@ -113,7 +113,6 @@ public:
 signals:
     void textboxSelectedForTyping();
     void textboxDeselectedNotTypingAnymore();
-    //void textValueChanged();
 
 protected:
     void focusInEvent(QFocusEvent* e) override {
@@ -595,12 +594,8 @@ public: // Action getters
     std::vector<QString>& getGeneOrder() { return _geneOrder; }
     bool& getPauseStatusUpdates() { return _pauseStatusUpdates; }
     bool& setPauseStatusUpdates(bool flag) { return _pauseStatusUpdates = flag; }
-    //bool getErroredOutFlag() const { return _erroredOutFlag; }
-    //bool setErrorOutFlag(bool flag) { return _erroredOutFlag = flag; }
-    //void triggerTrippleHierarchyFrequencyChange();
     void computeGeneMeanExpressionMap();
     void precomputeTreesFromHierarchy();
-    //void computeGeneMeanExpressionMapExperimental();
     void populatePointData(QString& datasetId, std::vector<float>& pointVector, int& numPoints, int& numDimensions, std::vector<QString>& dimensionNames, bool notify = true);
     void populateClusterData(QString& datasetId, std::map<QString, std::pair<QColor, std::vector<int>>>& clusterMap);
     QStringList getSystemModeColor();
@@ -621,7 +616,6 @@ public: // Action getters
     QString filterData(QString& target, const QString& filter, const QJsonObject& config);
     QString generateTooltip(const ViewPluginSamplerAction::SampleContext& toolTipContext, const QString& clusterDatasetId, bool showTooltip, QString indicesType);
     void createClusterPositionMap();
-    //void computeGeneMeanExpressionMapForHierarchyItemsChangeExperimental(QString hierarchyType);
     void computeFrequencyMapForHierarchyItemsChange(QString hierarchyType);
     void computeHierarchyAppearanceVector();
     void exportTableViewToCSVForGenes(QTableView* tableView);

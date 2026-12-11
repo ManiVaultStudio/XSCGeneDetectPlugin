@@ -1129,7 +1129,6 @@ SettingsAction::SettingsAction(XSCGeneDetectPlugin& XSCGeneDetectPlugin) :
         {
 
 
-             //QFuture<void> future = QtConcurrent::run([this]() { XSC_TRACE("background job"); computeFrequencyMapForHierarchyItemsChange("top"); });
             QFuture<void> future1 = QtConcurrent::run([this]() { XSC_TRACE("background job");
                 try {
                     computeGeneMeanExpressionMap();
