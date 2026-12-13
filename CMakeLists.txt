@@ -205,7 +205,7 @@ if(MV_BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
-set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "AnalysisPlugins")
+set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "ViewPlugins")
 
 # Keep core projects grouped when this plugin is configured in the local solution.
 foreach(_core_target IN ITEMS MV_Application Core)
