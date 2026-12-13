@@ -26,6 +26,7 @@
 #include "PointReadRanges.h"
 #include "PackedTileAccess.h"
 #include "ExpressionScanResources.h"
+#include <ManiVaultStudio/StreamedPointData.h>
 
 #include <PointData/PointData.h>
 #include <PointData/storage/tiled/TiledPointsStorageBackend.h>
@@ -60,48 +61,19 @@ using PointDataAccessVisitor = std::function<void(const PointDataAccessView&)>;
 template<typename Value>
 inline float decodeValueAt(const PointDataAccessView& view, const char* bytes)
 {
-    if (view.elementSizeBytes != sizeof(Value))
-        throw std::runtime_error("PointStreaming: point-data view has an inconsistent element size");
-    Value value;
-    std::memcpy(&value, bytes, sizeof(value));
-    return static_cast<float>(value);
+    return mv::streamed_point_data::decodeValue<Value>(view, bytes);
 }
 
 /** Value at (row, column) of a view delivered by the point-data API. Row and column are relative to the view. */
 inline float valueAt(const PointDataAccessView& view, const std::uint64_t row, const std::uint64_t column)
 {
-    if (row >= view.rows || column >= view.columns || !view.data)
-        throw std::out_of_range("PointStreaming: point-data view coordinate is out of bounds");
-    const auto* bytes = view.rowData(row) + column * view.elementSizeBytes;
-
-    switch (view.elementTypeIndex)
-    {
-        case 0: return decodeValueAt<float>(view, bytes);
-        case 1: return decodeValueAt<biovault::bfloat16_t>(view, bytes);
-        case 2: return decodeValueAt<std::int32_t>(view, bytes);
-        case 3: return decodeValueAt<std::uint32_t>(view, bytes);
-        case 4: return decodeValueAt<std::int16_t>(view, bytes);
-        case 5: return decodeValueAt<std::uint16_t>(view, bytes);
-        case 6: return decodeValueAt<std::int8_t>(view, bytes);
-        case 7: return decodeValueAt<std::uint8_t>(view, bytes);
-        default: throw std::invalid_argument("PointStreaming: unsupported point-data element type");
-    }
+    return mv::streamed_point_data::valueAt(view, row, column);
 }
-
 template <typename ValueType>
 constexpr std::uint32_t elementTypeIndex()
 {
-    if constexpr (std::is_same_v<ValueType, float>) return 0;
-    else if constexpr (std::is_same_v<ValueType, biovault::bfloat16_t>) return 1;
-    else if constexpr (std::is_same_v<ValueType, std::int32_t>) return 2;
-    else if constexpr (std::is_same_v<ValueType, std::uint32_t>) return 3;
-    else if constexpr (std::is_same_v<ValueType, std::int16_t>) return 4;
-    else if constexpr (std::is_same_v<ValueType, std::uint16_t>) return 5;
-    else if constexpr (std::is_same_v<ValueType, std::int8_t>) return 6;
-    else if constexpr (std::is_same_v<ValueType, std::uint8_t>) return 7;
-    else return std::numeric_limits<std::uint32_t>::max();
+    return mv::streamed_point_data::elementTypeIndex<ValueType>();
 }
-
 enum class FetchMode {
     SingleRow,
     RowRange,

@@ -213,3 +213,14 @@ foreach(_core_target IN ITEMS MV_Application Core)
         set_target_properties(${_core_target} PROPERTIES FOLDER "Core")
     endif()
 endforeach()
+
+# Shared generic utilities for ManiVault PointData streaming.
+if(NOT TARGET ManiVaultStudio::StreamedPointData)
+    include(FetchContent)
+    FetchContent_Declare(ManiVaultStudioStreamedPointData
+        GIT_REPOSITORY https://github.com/sbvis/manivault-studio-streamed-point-data.git
+        GIT_TAG abfd4672aa85428b7bf987abc9215f7f20ad4467
+    )
+    FetchContent_MakeAvailable(ManiVaultStudioStreamedPointData)
+endif()
+target_link_libraries(${PROJECT_NAME} PRIVATE ManiVaultStudio::StreamedPointData)
