@@ -58,32 +58,7 @@
 class Points;
 using PointDataAccessVisitor = std::function<void(const PointDataAccessView&)>;
 
-template<typename Value>
-inline float decodeValueAt(const PointDataAccessView& view, const char* bytes)
-{
-    return mv::streamed_point_data::decodeValue<Value>(view, bytes);
-}
-
-/** Value at (row, column) of a view delivered by the point-data API. Row and column are relative to the view. */
-inline float valueAt(const PointDataAccessView& view, const std::uint64_t row, const std::uint64_t column)
-{
-    return mv::streamed_point_data::valueAt(view, row, column);
-}
-template <typename ValueType>
-constexpr std::uint32_t elementTypeIndex()
-{
-    return mv::streamed_point_data::elementTypeIndex<ValueType>();
-}
-enum class FetchMode {
-    SingleRow,
-    RowRange,
-    RowList,
-    SingleColumn,
-    ColumnRange,
-    ColumnList,
-    ColumnsForRows,
-    Range2D
-};
+using FetchMode = mv::streamed_point_data::FetchMode;
 
 inline void fetchPointData(
     Points* points,
@@ -110,7 +85,12 @@ inline void fetchPointData(
         case FetchMode::ColumnRange:     points->visitColumns(firstColumn, columnCount, visitor); break;
         case FetchMode::ColumnList:      points->visitColumns(columnIds, visitor); break;
         case FetchMode::ColumnsForRows:  points->visitColumns(firstColumn, columnCount, rowIds, visitor); break;
+        case FetchMode::ColumnListForRows:
+            for (const auto column : columnIds)
+                points->visitColumns(column, 1, rowIds, visitor);
+            break;
         case FetchMode::Range2D:         points->visitRange(firstRow, rowCount, firstColumn, columnCount, visitor); break;
+        default: throw std::invalid_argument("Unsupported point-data fetch mode");
     }
 }
 
@@ -183,7 +163,8 @@ bool withDensePointData(const PointType* points, Work&& work, bool allowSubset =
     points->constVisitFromBeginToEnd([&](const auto begin, const auto end) {
         using ValueType = typename std::decay_t<decltype(*begin)>;
         work(begin == end ? nullptr : static_cast<const void*>(std::addressof(*begin)),
-            elementTypeIndex<ValueType>(), static_cast<std::uint32_t>(sizeof(ValueType)), allowSubset ? points->getNumRawPoints() : points->getNumPoints());
+            mv::streamed_point_data::elementTypeIndex<ValueType>(), static_cast<std::uint32_t>(sizeof(ValueType)),
+            allowSubset ? points->getNumRawPoints() : points->getNumPoints());
     });
     return true;
 }
@@ -767,7 +748,7 @@ inline auto reduceRows(Points* points, const RowContainer& rowIds, int threads, 
         auto readRange = [&](const std::uint64_t firstRow, const std::uint64_t count,
                              const PointDataAccessVisitor& receiver) {
             if (!denseData) {
-                fetchPointData(points, FetchMode::Range2D, receiver,
+                ::fetchPointData(points, FetchMode::Range2D, receiver,
                     0, firstRow, count, {}, 0, 0, columnCount);
                 return;
             }
@@ -972,7 +953,7 @@ inline ColumnAggregates aggregateColumns(Points* points, const RowContainer& row
             std::size_t rowPosition = 0; // index of the row batch within the block
             std::uint64_t offset = 0;
 
-            fetchPointData(points, FetchMode::ColumnsForRows, [&](const PointDataAccessView& view) {
+            ::fetchPointData(points, FetchMode::ColumnsForRows, [&](const PointDataAccessView& view) {
                 if (view.columns == 0)
                     return;
 
@@ -1069,7 +1050,7 @@ inline GroupAggregates aggregateSparseDisjointRows(Points* points, const Rows& r
                 std::size_t nextGroup = rowBegin;
                 std::uint64_t batchFirst = firstRow;
                 std::uint64_t columnOffset = 0;
-                fetchPointData(points, FetchMode::Range2D, [&](const PointDataAccessView& view) {
+                ::fetchPointData(points, FetchMode::Range2D, [&](const PointDataAccessView& view) {
                     if (view.columns == 0)
                         return;
                     if (columnOffset + view.columns > run.second)
@@ -1422,7 +1403,7 @@ inline std::vector<float> fetchColumnValues(Points* points, int column, const Ro
                     throw std::out_of_range("PointStreaming: requested row ID is out of range");
                 PointStreamingDetail::setNonOwningRangeView(rowView, data,
                     row, 1, dimensions, dimensions, elementType, elementSize);
-                values[i] = valueAt(rowView, 0, static_cast<std::uint64_t>(column));
+                values[i] = mv::streamed_point_data::valueAt(rowView, 0, static_cast<std::uint64_t>(column));
                 if (progress && (i % 4096 == 0 || i + 1 == rowIds.size())) progress(i + 1, rowIds.size());
             }
         }, true);
@@ -1466,7 +1447,7 @@ inline std::vector<float> fetchColumnValues(Points* points, int column, const Ro
                 const auto end = tile.rowOffset() + tile.rows();
                 do {
                     if (requested[first].first < tile.rowOffset()) throw std::runtime_error("PointStreaming: invalid tile row");
-                    values[requested[first].second] = valueAt(view, requested[first].first - tile.rowOffset(),
+                    values[requested[first].second] = mv::streamed_point_data::valueAt(view, requested[first].first - tile.rowOffset(),
                         static_cast<std::uint64_t>(column) - tile.columnOffset());
                     ++first;
                 } while (first < jobs[job].second && requested[first].first < end);
@@ -1486,7 +1467,7 @@ inline std::vector<float> fetchColumnValues(Points* points, int column, const Ro
         if (view.rows > values.size() - position)
             throw std::runtime_error("PointStreaming: too many rows in the requested gene range");
         for (std::uint64_t row = 0; row < view.rows; ++row)
-            values[position++] = valueAt(view, row, 0);
+            values[position++] = mv::streamed_point_data::valueAt(view, row, 0);
     };
     for (std::size_t begin = 0; begin < rowIds.size();) {
         if (cancelled && cancelled()) throw std::runtime_error("Cancelled");

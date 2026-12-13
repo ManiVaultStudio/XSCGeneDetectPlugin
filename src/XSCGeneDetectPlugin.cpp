@@ -5495,7 +5495,8 @@ void XSCGeneDetectPlugin::prepareGeneClick(const QPersistentModelIndex& current)
                         throw std::runtime_error("Unexpected embedding read shape");
                     for (std::size_t row = 0; row < view.rows; ++row)
                         for (std::size_t column = 0; column < view.columns; ++column)
-                            (*job->coordinates)[(firstRow + row) * width + offset + column] = valueAt(view, row, column);
+                            (*job->coordinates)[(firstRow + row) * width + offset + column] =
+                                mv::streamed_point_data::valueAt(view, row, column);
                     offset += view.columns;
                     if (offset == width) { firstRow += view.rows; offset = 0; }
                 });
